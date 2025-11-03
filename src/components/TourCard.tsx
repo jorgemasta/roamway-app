@@ -1,26 +1,23 @@
-import {
-  Pressable,
-  View,
-  Image,
-  type ViewStyle,
-  type TextStyle,
-  type ImageStyle,
-} from "react-native"
+import { Pressable, View, type ViewStyle, type TextStyle, type ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
-import { Heart, Clock, Star } from "lucide-react-native"
+import { Heart, Clock, Star, Lock, MapPin } from "lucide-react-native"
 
 import { Tour } from "@/models/types"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
+import { AutoImage } from "./AutoImage"
 import { Text } from "./Text"
 
 const TOUR_CARD_WIDTH = 240
 const TOTAL_STARS = 5
 
+type TourCardVariant = "horizontal" | "vertical"
+
 interface TourCardProps {
   tour: Tour
+  variant?: TourCardVariant
 }
 
 const formatDuration = (minutes: number): string => {
@@ -73,9 +70,9 @@ const StarRating = ({ rating, reviewCount }: StarRatingProps) => {
                 <View
                   style={[
                     $absoluteFill,
+                    $partialStarOverflow,
                     {
                       width: `${partialStarFill * 100}%`,
-                      overflow: "hidden",
                     },
                   ]}
                 >
@@ -94,16 +91,96 @@ const StarRating = ({ rating, reviewCount }: StarRatingProps) => {
   )
 }
 
-export function TourCard({ tour }: TourCardProps) {
+export function TourCard({ tour, variant = "horizontal" }: TourCardProps) {
   const router = useRouter()
   const { theme, themed } = useAppTheme()
-  const { colors } = theme
+  const { colors, spacing } = theme
   const isFavorite = useUserProgressStore((state) => state.isFavorite(tour.id))
   const toggleFavorite = useUserProgressStore((state) => state.toggleFavorite)
+  const getVisitedCount = useUserProgressStore((state) => state.getVisitedCount)
 
   const handleFavoritePress = (e: { stopPropagation: () => void }) => {
     e.stopPropagation()
     toggleFavorite(tour.id)
+  }
+
+  const visitedCount = getVisitedCount(tour.id)
+  const totalPois = tour.defaultPoiOrder.length
+  const progress = totalPois > 0 ? (visitedCount / totalPois) * 100 : 0
+
+  if (variant === "vertical") {
+    return (
+      <Pressable
+        onPress={() => router.push(`/(tabs)/(explore)/tour/${tour.id}`)}
+        style={themed($verticalContainer)}
+      >
+        {tour.coverUrl && <AutoImage source={{ uri: tour.coverUrl }} style={$verticalImage} />}
+        <View style={$verticalContent}>
+          <View style={$tourHeader}>
+            <View style={$tourTitleContainer}>
+              <Text text={tour.title} weight="semiBold" size="md" style={$tourTitle} />
+              {tour.premium && (
+                <View style={themed($premiumBadge)}>
+                  <Lock size={12} color={colors.primary} />
+                  <Text
+                    text="Premium"
+                    size="xs"
+                    weight="semiBold"
+                    style={[$premiumText, themed($primaryColor)]}
+                  />
+                </View>
+              )}
+            </View>
+
+            {tour.summary && (
+              <Text
+                text={tour.summary}
+                size="sm"
+                numberOfLines={2}
+                style={[$tourSummary, themed($textDimColor)]}
+              />
+            )}
+          </View>
+
+          <View style={themed($tourFooter)}>
+            <View style={$tourMeta}>
+              <Clock size={16} color={colors.textDim} />
+              <Text
+                text={`${tour.durationMin} min`}
+                size="sm"
+                style={[$tourMetaText, themed($textDimColor)]}
+              />
+
+              <MapPin size={16} color={colors.textDim} style={{ marginLeft: spacing.sm }} />
+              <Text
+                text={`${totalPois} stops`}
+                size="sm"
+                style={[$tourMetaText, themed($textDimColor)]}
+              />
+            </View>
+
+            {progress > 0 && (
+              <View style={$progressContainer}>
+                <View style={themed($progressBar)}>
+                  <View
+                    style={[
+                      $progressFill,
+                      { width: `${progress}%`, backgroundColor: colors.primary },
+                    ]}
+                  />
+                </View>
+                <Text
+                  text={`${visitedCount}/${totalPois}`}
+                  size="xs"
+                  weight="semiBold"
+                  style={[$progressText, themed($primaryColor)]}
+                />
+              </View>
+            )}
+          </View>
+        </View>
+      </Pressable>
+    )
   }
 
   return (
@@ -118,9 +195,11 @@ export function TourCard({ tour }: TourCardProps) {
     >
       <View style={$imageContainer}>
         {tour.coverUrl && (
-          <Image
+          <AutoImage
             source={{ uri: tour.coverUrl }}
-            style={[$image, { borderTopLeftRadius: 16, borderTopRightRadius: 16 }]}
+            maxWidth={TOUR_CARD_WIDTH}
+            maxHeight={140}
+            style={$image}
           />
         )}
         <Pressable onPress={handleFavoritePress} style={themed($favoriteButton)}>
@@ -168,6 +247,8 @@ const $imageContainer: ViewStyle = {
 const $image: ImageStyle = {
   height: 140,
   width: "100%",
+  borderTopLeftRadius: 16,
+  borderTopRightRadius: 16,
 }
 
 const $favoriteButton: ThemedStyle<ViewStyle> = (theme) => ({
@@ -224,6 +305,10 @@ const $absoluteFill: ViewStyle = {
   right: 0,
 }
 
+const $partialStarOverflow: ViewStyle = {
+  overflow: "hidden",
+}
+
 const $ratingText: TextStyle = {
   marginLeft: 4,
 }
@@ -241,3 +326,107 @@ const $durationContainer: ViewStyle = {
 const $durationText: TextStyle = {
   marginLeft: 2,
 }
+
+// Vertical layout styles
+const $verticalContainer: ThemedStyle<ViewStyle> = (theme) => ({
+  borderRadius: 16,
+  elevation: 2,
+  marginBottom: 12,
+  padding: 16,
+  backgroundColor: theme.colors.palette.neutral100,
+  shadowColor: theme.colors.palette.neutral800,
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.05,
+  shadowRadius: 4,
+  flexDirection: "row",
+  gap: 12,
+})
+
+const $verticalImage: ImageStyle = {
+  width: 80,
+  height: 80,
+  backgroundColor: "#E5E5E5",
+  borderRadius: 12,
+}
+
+const $verticalContent: ViewStyle = {
+  flex: 1,
+}
+
+const $tourHeader: ViewStyle = {
+  marginBottom: 12,
+}
+
+const $tourTitleContainer: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+  marginBottom: 8,
+}
+
+const $tourTitle: TextStyle = {
+  flex: 1,
+}
+
+const $premiumBadge: ThemedStyle<ViewStyle> = (theme) => ({
+  alignItems: "center",
+  borderRadius: 8,
+  flexDirection: "row",
+  marginLeft: 8,
+  paddingHorizontal: 8,
+  paddingVertical: 4,
+  backgroundColor: theme.colors.palette.primary100,
+})
+
+const $premiumText: TextStyle = {
+  marginLeft: 4,
+}
+
+const $tourSummary: TextStyle = {
+  lineHeight: 20,
+}
+
+const $tourFooter: ThemedStyle<ViewStyle> = (theme) => ({
+  borderTopWidth: 1,
+  borderTopColor: theme.colors.separator,
+  paddingTop: 12,
+})
+
+const $tourMeta: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+  marginBottom: 8,
+}
+
+const $tourMetaText: TextStyle = {
+  marginLeft: 6,
+}
+
+const $progressContainer: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+}
+
+const $progressBar: ThemedStyle<ViewStyle> = (theme) => ({
+  borderRadius: 3,
+  flex: 1,
+  height: 6,
+  overflow: "hidden",
+  backgroundColor: theme.colors.palette.neutral200,
+})
+
+const $progressFill: ViewStyle = {
+  borderRadius: 3,
+  height: "100%",
+}
+
+const $progressText: TextStyle = {
+  marginLeft: 12,
+}
+
+const $primaryColor: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.primary,
+})
+
+const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.textDim,
+})
