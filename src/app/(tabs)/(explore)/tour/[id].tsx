@@ -73,9 +73,9 @@ export default function TourDetailScreen() {
   }
 
   const handlePoiPress = async (poi: POI) => {
-    // Check if premium and locked
-    if (poi.premium) {
-      Alert.alert("Premium Content", "This POI requires a premium subscription", [
+    // Check if premium and locked (POIs inherit premium status from tour)
+    if (tour.premium) {
+      Alert.alert("Premium Content", "This tour requires a premium subscription", [
         { text: "Maybe Later", style: "cancel" },
         { text: "View Plans", onPress: () => console.log("Show paywall") },
       ])
@@ -134,7 +134,7 @@ export default function TourDetailScreen() {
                   numberOfLines={2}
                   style={$poiTitle}
                 />
-                {item.premium && (
+                {tour.premium && (
                   <View style={themed($lockBadge)}>
                     <Lock size={14} color={colors.primary} />
                   </View>

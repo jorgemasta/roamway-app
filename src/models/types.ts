@@ -31,7 +31,6 @@ export interface POI {
   title: string
   audioUrl: string // URL to audio file (will be CDN in production)
   durationSec: number // Duration in seconds
-  premium: boolean // true if this POI requires premium access
   imageUrl?: string
   transcript?: string // Optional text transcript
   latitude?: number // For map linking
@@ -43,7 +42,7 @@ export interface POI {
  * User progress and preferences stored locally
  */
 export interface UserProgress {
-  [tourId: string]: TourProgress
+  [tourId: string]: TourProgress | string[] | undefined
   favoriteTourIds?: string[] // List of favorite tour IDs
 }
 
@@ -93,4 +92,3 @@ export interface DownloadStatus {
   downloadedSizeMB: number
   error?: string
 }
-
