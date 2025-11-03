@@ -55,7 +55,7 @@ export const MOCK_TOURS: Tour[] = [
       "poi-casa-vicens",
     ],
     premium: false, // Mixed: some POIs are free, some premium
-    coverUrl: "https://images.unsplash.com/photo-1558642891-54c451256aacd",
+    coverUrl: "https://images.unsplash.com/photo-1561151818-8e6d204e6f59",
     languageCodes: ["en", "es"],
     rating: 5.0,
     reviewCount: 1234,
@@ -66,7 +66,12 @@ export const MOCK_TOURS: Tour[] = [
     title: "Gothic Quarter Secrets",
     summary: "Wander through medieval streets and discover hidden plazas in the Gothic Quarter",
     durationMin: 35,
-    defaultPoiOrder: ["poi-cathedral", "poi-placa-sant-jaume", "poi-placa-reial", "poi-jewish-quarter"],
+    defaultPoiOrder: [
+      "poi-cathedral",
+      "poi-placa-sant-jaume",
+      "poi-placa-reial",
+      "poi-jewish-quarter",
+    ],
     premium: false,
     coverUrl: "https://images.unsplash.com/photo-1562883676-8c7feb83f09b",
     languageCodes: ["en", "es"],
@@ -81,7 +86,7 @@ export const MOCK_TOURS: Tour[] = [
     durationMin: 30,
     defaultPoiOrder: ["poi-barceloneta-beach", "poi-olympic-port", "poi-w-hotel"],
     premium: true, // Entire tour is premium
-    coverUrl: "https://images.unsplash.com/photo-1532632643848-85eb18dce0d8",
+    coverUrl: "https://images.unsplash.com/photo-1628541289614-b70c327da0bf",
     languageCodes: ["en", "es"],
     rating: 4.7,
     reviewCount: 432,
@@ -124,7 +129,7 @@ export const MOCK_TOURS: Tour[] = [
     durationMin: 45,
     defaultPoiOrder: ["poi-belem-tower", "poi-jeronimos", "poi-discoveries", "poi-pasteis-belem"],
     premium: false,
-    coverUrl: "https://images.unsplash.com/photo-1588952854772-8aacfbb3f69c",
+    coverUrl: "https://images.unsplash.com/photo-1525207934214-58e69a8f8a3e",
     languageCodes: ["en", "es"],
     rating: 4.8,
     reviewCount: 1456,
@@ -137,7 +142,7 @@ export const MOCK_TOURS: Tour[] = [
     durationMin: 35,
     defaultPoiOrder: ["poi-graca-viewpoint", "poi-alfama", "poi-se-cathedral", "poi-baixa"],
     premium: true,
-    coverUrl: "https://images.unsplash.com/photo-1565098772267-60af42b5b3d8",
+    coverUrl: "https://images.unsplash.com/photo-1697610524603-2717e66deeef",
     languageCodes: ["en", "es"],
     rating: 4.5,
     reviewCount: 289,
@@ -504,4 +509,3 @@ export const getPoisByTour = (tourId: string): POI[] => {
 export const getPoisByIds = (poiIds: string[]): POI[] => {
   return poiIds.map((id) => getPoiById(id)).filter(Boolean) as POI[]
 }
-
