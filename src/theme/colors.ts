@@ -9,18 +9,28 @@ const palette = {
   neutral800: "#191015",
   neutral900: "#000000",
 
-  primary100: "#F4E0D9",
-  primary200: "#E8C1B4",
-  primary300: "#DDA28E",
-  primary400: "#D28468",
-  primary500: "#C76542",
-  primary600: "#A54F31",
+  primary50: "#FFF5F3",
+  primary100: "#FFE8E5",
+  primary200: "#FFD4CE",
+  primary300: "#FFB8AD",
+  primary400: "#FF957A",
+  primary500: "#FF5533",
+  primary600: "#E64433",
+  primary700: "#CC3322",
+  primary800: "#B32211",
+  primary900: "#991100",
 
-  secondary100: "#DCDDE9",
-  secondary200: "#BCC0D6",
-  secondary300: "#9196B9",
-  secondary400: "#626894",
-  secondary500: "#41476E",
+  secondary50: "#F0F4F8",
+  secondary100: "#D9E2EC",
+  secondary200: "#BCCCDC",
+  secondary300: "#9FB3C8",
+  secondary400: "#829AB1",
+  secondary500: "#627D98",
+  secondary600: "#486581",
+  secondary700: "#334E68",
+  secondary800: "#1a2c49",
+  secondary900: "#102A43",
+  secondary950: "#0A1929",
 
   accent100: "#FFEED4",
   accent200: "#FFE1B2",
@@ -66,6 +76,8 @@ export const colors = {
    * The main tinting color.
    */
   tint: palette.primary500,
+  primary: palette.primary500,
+  secondary: palette.secondary800,
   /**
    * The inactive tinting color.
    */

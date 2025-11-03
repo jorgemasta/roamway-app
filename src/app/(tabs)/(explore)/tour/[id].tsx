@@ -1,0 +1,477 @@
+import { useEffect, useState } from "react"
+import { FlatList, View, Pressable, Alert, type ViewStyle, type TextStyle } from "react-native"
+import { Stack, useLocalSearchParams, useRouter } from "expo-router"
+import { Play, Clock, CheckCircle, Circle, Lock, ChevronLeft, MapPin } from "lucide-react-native"
+
+import { Button } from "@/components/Button"
+import { Screen } from "@/components/Screen"
+import { Text } from "@/components/Text"
+import { POI } from "@/models/types"
+import { audioPlayer } from "@/services/audioPlayer"
+import { useTourStore } from "@/stores/useTourStore"
+import { useUserProgressStore } from "@/stores/useUserProgressStore"
+import { useAppTheme } from "@/theme/context"
+import type { ThemedStyle } from "@/theme/types"
+import { openDirections } from "@/utils/mapLinking"
+
+/**
+ * Tour Detail Screen - Shows POIs for a selected tour
+ */
+export default function TourDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const router = useRouter()
+  const { theme, themed } = useAppTheme()
+  const { colors, spacing } = theme
+
+  const getTourById = useTourStore((state) => state.getTourById)
+  const tour = id ? getTourById(id) : undefined
+  const getPoisByIds = useTourStore((state) => state.getPoisByIds)
+  const getTourProgress = useUserProgressStore((state) => state.getTourProgress)
+  const isPoiVisited = useUserProgressStore((state) => state.isPoiVisited)
+  const markPoiVisited = useUserProgressStore((state) => state.markPoiVisited)
+  const getCustomPoiOrder = useUserProgressStore((state) => state.getCustomPoiOrder)
+
+  const [pois, setPois] = useState<POI[]>([])
+
+  useEffect(() => {
+    if (tour) {
+      // Get custom order or use default
+      const customOrder = getCustomPoiOrder(tour.id)
+      const order = customOrder || tour.defaultPoiOrder
+      const poisData = getPoisByIds(order)
+      setPois(poisData)
+    }
+  }, [tour, getCustomPoiOrder, getPoisByIds])
+
+  if (!tour) {
+    return (
+      <Screen preset="fixed">
+        <Text text="Tour not found" />
+      </Screen>
+    )
+  }
+
+  const tourProgress = getTourProgress(tour.id)
+  const visitedCount = tourProgress?.visitedPoiIds.length || 0
+  const totalPois = pois.length
+  const progress = totalPois > 0 ? (visitedCount / totalPois) * 100 : 0
+
+  const handlePlayTour = async () => {
+    try {
+      // Find first unvisited POI or start from beginning
+      const firstUnvisited = pois.find((poi) => !isPoiVisited(tour.id, poi.id))
+      const startPoi = firstUnvisited || pois[0]
+
+      if (startPoi) {
+        await audioPlayer.playTour(tour.id, tour.title, pois, startPoi.id)
+        Alert.alert("Playing", `Started ${tour.title}`)
+      }
+    } catch (error) {
+      Alert.alert("Error", "Failed to start playback")
+      console.error(error)
+    }
+  }
+
+  const handlePoiPress = async (poi: POI) => {
+    // Check if premium and locked
+    if (poi.premium) {
+      Alert.alert("Premium Content", "This POI requires a premium subscription", [
+        { text: "Maybe Later", style: "cancel" },
+        { text: "View Plans", onPress: () => console.log("Show paywall") },
+      ])
+      return
+    }
+
+    try {
+      await audioPlayer.playTour(tour.id, tour.title, pois, poi.id)
+    } catch {
+      Alert.alert("Error", "Failed to start playback")
+    }
+  }
+
+  const handleToggleVisited = (poi: POI) => {
+    const visited = isPoiVisited(tour.id, poi.id)
+    markPoiVisited(tour.id, poi.id, !visited)
+  }
+
+  const handleOpenDirections = (poi: POI) => {
+    if (poi.latitude && poi.longitude) {
+      openDirections({
+        latitude: poi.latitude,
+        longitude: poi.longitude,
+        label: poi.title,
+        address: poi.address,
+      })
+    } else {
+      Alert.alert("Location unavailable", "No location data for this POI")
+    }
+  }
+
+  const renderPoiItem = ({ item, index }: { item: POI; index: number }) => {
+    const visited = isPoiVisited(tour.id, item.id)
+    const minutes = Math.floor(item.durationSec / 60)
+    const seconds = item.durationSec % 60
+
+    return (
+      <View style={themed($poiCard)}>
+        <Pressable style={$poiMain} onPress={() => handlePoiPress(item)}>
+          <View style={$poiLeft}>
+            <View style={themed($poiNumber)}>
+              <Text
+                text={String(index + 1)}
+                size="sm"
+                weight="semiBold"
+                style={themed($primaryColor)}
+              />
+            </View>
+
+            <View style={$poiContent}>
+              <View style={$poiTitleRow}>
+                <Text
+                  text={item.title}
+                  weight="medium"
+                  size="md"
+                  numberOfLines={2}
+                  style={$poiTitle}
+                />
+                {item.premium && (
+                  <View style={themed($lockBadge)}>
+                    <Lock size={14} color={colors.primary} />
+                  </View>
+                )}
+              </View>
+
+              <View style={$poiMeta}>
+                <Clock size={14} color={colors.textDim} />
+                <Text
+                  text={`${minutes}:${seconds.toString().padStart(2, "0")}`}
+                  size="sm"
+                  style={[$poiDuration, themed($textDimColor)]}
+                />
+
+                {item.latitude && item.longitude && (
+                  <Pressable style={themed($mapButton)} onPress={() => handleOpenDirections(item)}>
+                    <MapPin size={14} color={colors.primary} />
+                    <Text
+                      text="Directions"
+                      size="xs"
+                      weight="medium"
+                      style={[$mapButtonText, themed($primaryColor)]}
+                    />
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          </View>
+
+          <Pressable
+            style={$checkButton}
+            onPress={() => handleToggleVisited(item)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            {visited ? (
+              <CheckCircle size={24} color="#10B981" />
+            ) : (
+              <Circle size={24} color={colors.textDim} />
+            )}
+          </Pressable>
+        </Pressable>
+      </View>
+    )
+  }
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: tour.title,
+          headerBackTitle: "Back",
+          headerLeft: () => (
+            <Pressable onPress={() => router.back()} style={{ marginLeft: spacing.xs }}>
+              <ChevronLeft size={24} color={colors.primary} />
+            </Pressable>
+          ),
+        }}
+      />
+
+      <Screen preset="fixed">
+        {/* Tour Header */}
+        <View
+          style={[
+            themed($tourHeader),
+            { padding: spacing.lg, borderBottomColor: colors.separator },
+          ]}
+        >
+          <Text text={tour.title} weight="bold" size="xl" style={$tourTitle} />
+          {tour.summary && (
+            <Text
+              text={tour.summary}
+              size="sm"
+              style={[$tourSummary, themed($textDimColor), { marginTop: spacing.xs }]}
+            />
+          )}
+
+          <View style={$tourStats}>
+            <View style={$statItem}>
+              <Text
+                text={String(tour.durationMin)}
+                weight="bold"
+                size="xl"
+                style={[$statValue, themed($primaryColor)]}
+              />
+              <Text text="minutes" size="xs" style={[$statLabel, themed($textDimColor)]} />
+            </View>
+            <View style={themed($statDivider)} />
+            <View style={$statItem}>
+              <Text
+                text={String(totalPois)}
+                weight="bold"
+                size="xl"
+                style={[$statValue, themed($primaryColor)]}
+              />
+              <Text text="stops" size="xs" style={[$statLabel, themed($textDimColor)]} />
+            </View>
+            <View style={themed($statDivider)} />
+            <View style={$statItem}>
+              <Text
+                text={String(visitedCount)}
+                weight="bold"
+                size="xl"
+                style={[$statValue, themed($primaryColor)]}
+              />
+              <Text text="visited" size="xs" style={[$statLabel, themed($textDimColor)]} />
+            </View>
+          </View>
+
+          {progress > 0 && (
+            <View style={$progressBarContainer}>
+              <View style={themed($progressBar)}>
+                <View
+                  style={[
+                    $progressFill,
+                    { width: `${progress}%`, backgroundColor: colors.primary },
+                  ]}
+                />
+              </View>
+              <Text
+                text={`${Math.round(progress)}%`}
+                size="sm"
+                weight="semiBold"
+                style={[$progressText, themed($primaryColor)]}
+              />
+            </View>
+          )}
+
+          <Button
+            text="Play Tour"
+            onPress={handlePlayTour}
+            style={themed($playButton)}
+            textStyle={[$playButtonText, themed($primaryTextColor)]}
+            LeftAccessory={(props) => (
+              <View {...props}>
+                <Play size={24} color={colors.palette.neutral100} />
+              </View>
+            )}
+          />
+        </View>
+
+        {/* POIs List */}
+        <View style={[$poisSection, { padding: spacing.lg }]}>
+          <Text text="Points of Interest" weight="semiBold" size="md" style={$sectionTitle} />
+
+          <FlatList
+            data={pois}
+            renderItem={renderPoiItem}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={$listContent}
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
+      </Screen>
+    </>
+  )
+}
+
+const $tourHeader: ThemedStyle<ViewStyle> = () => ({
+  borderBottomWidth: 1,
+})
+
+const $tourTitle: TextStyle = {
+  marginBottom: 8,
+}
+
+const $tourSummary: TextStyle = {
+  lineHeight: 20,
+}
+
+const $tourStats: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+  justifyContent: "space-around",
+  marginBottom: 16,
+  marginTop: 16,
+}
+
+const $statItem: ViewStyle = {
+  alignItems: "center",
+}
+
+const $statValue: TextStyle = {
+  marginBottom: 4,
+}
+
+const $statLabel: TextStyle = {
+  marginTop: 4,
+}
+
+const $statDivider: ThemedStyle<ViewStyle> = (theme) => ({
+  height: 40,
+  width: 1,
+  backgroundColor: theme.colors.separator,
+})
+
+const $progressBarContainer: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+  marginBottom: 16,
+}
+
+const $progressBar: ThemedStyle<ViewStyle> = (theme) => ({
+  borderRadius: 4,
+  flex: 1,
+  height: 8,
+  overflow: "hidden",
+  backgroundColor: theme.colors.palette.neutral200,
+})
+
+const $progressFill: ViewStyle = {
+  borderRadius: 4,
+  height: "100%",
+}
+
+const $progressText: TextStyle = {
+  marginLeft: 12,
+  minWidth: 40,
+}
+
+const $playButton: ThemedStyle<ViewStyle> = (theme) => ({
+  alignItems: "center",
+  borderRadius: 12,
+  flexDirection: "row",
+  justifyContent: "center",
+  padding: 16,
+  backgroundColor: theme.colors.primary,
+})
+
+const $playButtonText: TextStyle = {
+  fontSize: 18,
+  fontWeight: "600",
+  marginLeft: 8,
+}
+
+const $poisSection: ViewStyle = {
+  flex: 1,
+}
+
+const $sectionTitle: TextStyle = {
+  marginBottom: 16,
+}
+
+const $listContent: ViewStyle = {
+  paddingBottom: 20,
+}
+
+const $poiCard: ThemedStyle<ViewStyle> = (theme) => ({
+  borderRadius: 12,
+  elevation: 1,
+  marginBottom: 12,
+  overflow: "hidden",
+  backgroundColor: theme.colors.palette.neutral100,
+  shadowColor: theme.colors.palette.neutral800,
+  shadowOffset: { width: 0, height: 1 },
+  shadowOpacity: 0.05,
+  shadowRadius: 2,
+})
+
+const $poiMain: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+  padding: 16,
+}
+
+const $poiLeft: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+  flex: 1,
+}
+
+const $poiNumber: ThemedStyle<ViewStyle> = (theme) => ({
+  alignItems: "center",
+  borderRadius: 16,
+  height: 32,
+  justifyContent: "center",
+  width: 32,
+  backgroundColor: theme.colors.palette.primary50,
+})
+
+const $poiContent: ViewStyle = {
+  flex: 1,
+  marginLeft: 12,
+}
+
+const $poiTitleRow: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+  marginBottom: 6,
+}
+
+const $poiTitle: TextStyle = {
+  flex: 1,
+}
+
+const $lockBadge: ThemedStyle<ViewStyle> = (theme) => ({
+  borderRadius: 6,
+  marginLeft: 8,
+  padding: 4,
+  backgroundColor: theme.colors.palette.primary100,
+})
+
+const $poiMeta: ViewStyle = {
+  alignItems: "center",
+  flexDirection: "row",
+}
+
+const $poiDuration: TextStyle = {
+  marginLeft: 6,
+}
+
+const $mapButton: ThemedStyle<ViewStyle> = (theme) => ({
+  alignItems: "center",
+  borderRadius: 6,
+  flexDirection: "row",
+  marginLeft: 12,
+  paddingHorizontal: 8,
+  paddingVertical: 4,
+  backgroundColor: theme.colors.palette.primary50,
+})
+
+const $mapButtonText: TextStyle = {
+  marginLeft: 4,
+}
+
+const $checkButton: ViewStyle = {
+  padding: 8,
+}
+
+const $primaryColor: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.primary,
+})
+
+const $primaryTextColor: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.palette.neutral100,
+})
+
+const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.textDim,
+})

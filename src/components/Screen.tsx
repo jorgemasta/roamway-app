@@ -252,7 +252,10 @@ export function Screen(props: ScreenProps) {
     systemBarStyle,
   } = props
 
-  const $containerInsets = useSafeAreaInsetsStyle(safeAreaEdges)
+  // Default to top safe area edge if not specified (always needed for status bar/notch)
+  // Bottom safe area can be explicitly added if needed, but tab bars typically handle their own
+  const defaultSafeAreaEdges = safeAreaEdges ?? ["top"]
+  const $containerInsets = useSafeAreaInsetsStyle(defaultSafeAreaEdges)
 
   return (
     <View

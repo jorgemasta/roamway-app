@@ -27,7 +27,20 @@
   "ios": {
     "icon": "./assets/images/app-icon-ios.png",
     "supportsTablet": true,
-    "bundleIdentifier": "com.roamwayapp"
+    "bundleIdentifier": "com.roamwayapp",
+    "privacyManifests": {
+      "NSPrivacyAccessedAPITypes": [
+        {
+          "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+          "NSPrivacyAccessedAPITypeReasons": [
+            "CA92.1"
+          ]
+        }
+      ]
+    },
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false
+    }
   },
   "web": {
     "favicon": "./assets/images/app-icon-web-favicon.png",
@@ -55,7 +68,12 @@
       }
     ],
     "expo-build-properties",
-    "expo-router"
+    [
+      "expo-router",
+      {
+        "appDir": "src/app"
+      }
+    ]
   ],
   "experiments": {
     "tsconfigPaths": true,
@@ -64,6 +82,10 @@
   "extra": {
     "ignite": {
       "version": "11.3.2"
+    },
+    "router": {},
+    "eas": {
+      "projectId": "2bb6040c-b0c5-457c-8332-8d5c53111311"
     }
   }
 }
