@@ -1,6 +1,6 @@
 import { Pressable, View, type ViewStyle, type TextStyle, type ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
-import { Clock, Star, Lock, MapPin } from "lucide-react-native"
+import { Star } from "lucide-react-native"
 
 import { Tour } from "@/models/types"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
@@ -27,7 +27,7 @@ const formatDuration = (minutes: number): string => {
   if (hours > 0) {
     return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
   }
-  return `${mins}m`
+  return `${mins} minutes`
 }
 
 const formatReviewCount = (count?: number): string => {
@@ -41,10 +41,11 @@ const formatReviewCount = (count?: number): string => {
 interface StarRatingProps {
   rating: number
   reviewCount?: number
+  style?: ViewStyle
 }
 
-const StarRating = ({ rating, reviewCount }: StarRatingProps) => {
-  const { theme } = useAppTheme()
+const StarRating = ({ rating, reviewCount, style }: StarRatingProps) => {
+  const { theme, themed } = useAppTheme()
   const { colors } = theme
   const fullStars = Math.floor(rating)
   const hasPartialStar = rating % 1 !== 0
@@ -52,7 +53,7 @@ const StarRating = ({ rating, reviewCount }: StarRatingProps) => {
   const secondaryColor = colors.palette.secondary800
 
   return (
-    <View style={$starRatingContainer}>
+    <View style={[style, $starRatingContainer]}>
       <View style={$starsContainer}>
         {Array.from({ length: TOTAL_STARS }, (_, index) => {
           const starIndex = index + 1
@@ -83,10 +84,10 @@ const StarRating = ({ rating, reviewCount }: StarRatingProps) => {
             </View>
           )
         })}
-        <Text text={rating.toFixed(1)} size="sm" style={$ratingText} />
+        <Text text={rating.toFixed(1)} size="xs" style={$ratingText} />
       </View>
       {reviewCount !== undefined && reviewCount > 0 && (
-        <Text text={`(${formatReviewCount(reviewCount)})`} size="sm" style={$reviewCount} />
+        <Text text={`(${formatReviewCount(reviewCount)})`} size="xs" style={themed($reviewCount)} />
       )}
     </View>
   )
@@ -95,7 +96,7 @@ const StarRating = ({ rating, reviewCount }: StarRatingProps) => {
 export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
   const router = useRouter()
   const { theme, themed } = useAppTheme()
-  const { colors, spacing } = theme
+  const { colors } = theme
   const isFavorite = useUserProgressStore((state) => state.isFavorite(tour.id))
   const toggleFavorite = useUserProgressStore((state) => state.toggleFavorite)
   const getVisitedCount = useUserProgressStore((state) => state.getVisitedCount)
@@ -120,68 +121,48 @@ export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
           <PressableHeart isFavorite={isFavorite} onPress={handleFavoritePress} />
         </View>
         <View style={$verticalContent}>
-          <View style={$tourHeader}>
-            <View style={$tourTitleContainer}>
-              <Text text={tour.title} weight="semiBold" size="md" style={$tourTitle} />
-              {tour.premium && (
-                <View style={themed($premiumBadge)}>
-                  <Lock size={12} color={colors.primary} />
-                  <Text
-                    text="Premium"
-                    size="xs"
-                    weight="semiBold"
-                    style={[$premiumText, themed($primaryColor)]}
-                  />
-                </View>
+          <Text text={tour.title} weight="semiBold" size="md" numberOfLines={1} />
+          <Text text={formatDuration(tour.durationMin)} size="xxs" style={$durationText} />
+          <StarRating rating={tour.rating} reviewCount={tour.reviewCount} style={$starRating} />
+          {!tour.purchased && tour.price && (
+            <View style={$priceContainer}>
+              <Text
+                text={`${tour.price.toFixed(2)} EUR`}
+                size="sm"
+                weight="semiBold"
+                style={[themed($primaryColor), !tour.premium && themed($priceDiscounted)]}
+              />
+              {!tour.premium && (
+                <Text text={"Free"} size="sm" weight="semiBold" style={themed($primaryColor)} />
               )}
             </View>
+          )}
+          {tour.purchasedAt && (
+            <Text
+              text={`Purchased on ${new Date(tour.purchasedAt).toLocaleDateString()}`}
+              size="xxs"
+              style={$purchasedText}
+            />
+          )}
 
-            {tour.summary && (
-              <Text
-                text={tour.summary}
-                size="sm"
-                numberOfLines={2}
-                style={[$tourSummary, themed($textDimColor)]}
-              />
-            )}
-          </View>
-
-          <View style={themed($tourFooter)}>
-            <View style={$tourMeta}>
-              <Clock size={16} color={colors.textDim} />
-              <Text
-                text={`${tour.durationMin} min`}
-                size="sm"
-                style={[$tourMetaText, themed($textDimColor)]}
-              />
-
-              <MapPin size={16} color={colors.textDim} style={{ marginLeft: spacing.sm }} />
-              <Text
-                text={`${totalPois} stops`}
-                size="sm"
-                style={[$tourMetaText, themed($textDimColor)]}
-              />
-            </View>
-
-            {progress > 0 && (
-              <View style={$progressContainer}>
-                <View style={themed($progressBar)}>
-                  <View
-                    style={[
-                      $progressFill,
-                      { width: `${progress}%`, backgroundColor: colors.primary },
-                    ]}
-                  />
-                </View>
-                <Text
-                  text={`${visitedCount}/${totalPois}`}
-                  size="xs"
-                  weight="semiBold"
-                  style={[$progressText, themed($primaryColor)]}
+          {progress > 0 && (
+            <View style={$progressContainer}>
+              <View style={themed($progressBar)}>
+                <View
+                  style={[
+                    $progressFill,
+                    { width: `${progress}%`, backgroundColor: colors.primary },
+                  ]}
                 />
               </View>
-            )}
-          </View>
+              <Text
+                text={`${visitedCount}/${totalPois}`}
+                size="xs"
+                weight="semiBold"
+                style={[$progressText, themed($primaryColor)]}
+              />
+            </View>
+          )}
         </View>
       </Pressable>
     )
@@ -210,13 +191,28 @@ export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
       </View>
       <View style={$content}>
         <Text text={tour.title} weight="semiBold" size="md" numberOfLines={1} />
-        <View style={$metaRow}>
-          <StarRating rating={tour.rating} reviewCount={tour.reviewCount} />
-          <View style={$durationContainer}>
-            <Clock size={14} color={colors.palette.neutral600} />
-            <Text text={formatDuration(tour.durationMin)} size="sm" style={$durationText} />
+        <Text text={formatDuration(tour.durationMin)} size="xxs" style={$durationText} />
+        <StarRating rating={tour.rating} reviewCount={tour.reviewCount} style={$starRating} />
+        {!tour.purchased && tour.price && (
+          <View style={$priceContainer}>
+            <Text
+              text={`${tour.price.toFixed(2)} EUR`}
+              size="sm"
+              weight="semiBold"
+              style={[themed($primaryColor), !tour.premium && themed($priceDiscounted)]}
+            />
+            {!tour.premium && (
+              <Text text={"Free"} size="sm" weight="semiBold" style={themed($primaryColor)} />
+            )}
           </View>
-        </View>
+        )}
+        {tour.purchasedAt && (
+          <Text
+            text={`Purchased on ${new Date(tour.purchasedAt).toLocaleDateString()}`}
+            size="xxs"
+            style={$purchasedText}
+          />
+        )}
       </View>
     </Pressable>
   )
@@ -252,10 +248,7 @@ const $content: ViewStyle = {
   padding: 12,
 }
 
-const $metaRow: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  justifyContent: "space-between",
+const $starRating: ViewStyle = {
   marginTop: 8,
 }
 
@@ -293,18 +286,16 @@ const $ratingText: TextStyle = {
   marginLeft: 4,
 }
 
-const $reviewCount: TextStyle = {
-  marginLeft: 4,
-}
-
-const $durationContainer: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  gap: 4,
-}
+const $reviewCount: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.textDim,
+})
 
 const $durationText: TextStyle = {
   marginLeft: 2,
+}
+
+const $purchasedText: TextStyle = {
+  marginTop: 4,
 }
 
 // Vertical layout styles
@@ -339,53 +330,16 @@ const $verticalContent: ViewStyle = {
   flex: 1,
 }
 
-const $tourHeader: ViewStyle = {
-  marginBottom: 12,
-}
-
-const $tourTitleContainer: ViewStyle = {
+const $priceContainer: ViewStyle = {
   alignItems: "center",
   flexDirection: "row",
-  marginBottom: 8,
+  gap: 4,
 }
 
-const $tourTitle: TextStyle = {
-  flex: 1,
-}
-
-const $premiumBadge: ThemedStyle<ViewStyle> = (theme) => ({
-  alignItems: "center",
-  borderRadius: 8,
-  flexDirection: "row",
-  marginLeft: 8,
-  paddingHorizontal: 8,
-  paddingVertical: 4,
-  backgroundColor: theme.colors.palette.primary100,
+const $priceDiscounted: ThemedStyle<TextStyle> = (theme) => ({
+  textDecorationLine: "line-through",
+  color: theme.colors.textDim,
 })
-
-const $premiumText: TextStyle = {
-  marginLeft: 4,
-}
-
-const $tourSummary: TextStyle = {
-  lineHeight: 20,
-}
-
-const $tourFooter: ThemedStyle<ViewStyle> = (theme) => ({
-  borderTopWidth: 1,
-  borderTopColor: theme.colors.separator,
-  paddingTop: 12,
-})
-
-const $tourMeta: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  marginBottom: 8,
-}
-
-const $tourMetaText: TextStyle = {
-  marginLeft: 6,
-}
 
 const $progressContainer: ViewStyle = {
   alignItems: "center",
@@ -411,8 +365,4 @@ const $progressText: TextStyle = {
 
 const $primaryColor: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.primary,
-})
-
-const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.textDim,
 })

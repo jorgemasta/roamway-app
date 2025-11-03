@@ -23,7 +23,7 @@ export default function PurchasedScreen() {
   // Filter only premium tours (these are the paid tours)
   // TODO: This should be replaced with actual purchased tours from user store
   // For now, showing all premium tours as an example
-  const purchasedTours = tours.filter((tour) => tour.premium)
+  const purchasedTours = tours.filter((tour) => tour.purchased)
 
   const renderTourItem = ({ item }: { item: Tour }) => {
     return <TourCard tour={item} variant="horizontal" />

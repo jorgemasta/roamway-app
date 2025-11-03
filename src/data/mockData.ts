@@ -59,6 +59,8 @@ export const MOCK_TOURS: Tour[] = [
     languageCodes: ["en", "es"],
     rating: 5.0,
     reviewCount: 1234,
+    price: 4.99,
+    purchased: false,
   },
   {
     id: "barcelona-gothic",
@@ -77,6 +79,8 @@ export const MOCK_TOURS: Tour[] = [
     languageCodes: ["en", "es"],
     rating: 4.8,
     reviewCount: 856,
+    price: 9.99,
+    purchased: false,
   },
   {
     id: "barcelona-beach",
@@ -90,6 +94,8 @@ export const MOCK_TOURS: Tour[] = [
     languageCodes: ["en", "es"],
     rating: 4.7,
     reviewCount: 432,
+    price: 9.99,
+    purchased: false,
   },
 
   // Madrid Tours
@@ -105,6 +111,9 @@ export const MOCK_TOURS: Tour[] = [
     languageCodes: ["en", "es"],
     rating: 4.9,
     reviewCount: 2103,
+    price: 9.99,
+    purchased: true,
+    purchasedAt: "2025-01-01",
   },
   {
     id: "madrid-art",
@@ -118,6 +127,8 @@ export const MOCK_TOURS: Tour[] = [
     languageCodes: ["en", "es"],
     rating: 4.6,
     reviewCount: 678,
+    price: 9.99,
+    purchased: false,
   },
 
   // Lisbon Tours
@@ -133,6 +144,8 @@ export const MOCK_TOURS: Tour[] = [
     languageCodes: ["en", "es"],
     rating: 4.8,
     reviewCount: 1456,
+    price: 9.99,
+    purchased: false,
   },
   {
     id: "lisbon-tram",
@@ -146,6 +159,8 @@ export const MOCK_TOURS: Tour[] = [
     languageCodes: ["en", "es"],
     rating: 4.5,
     reviewCount: 289,
+    price: 9.99,
+    purchased: false,
   },
 ]
 

@@ -23,6 +23,9 @@ export interface Tour {
   languageCodes: string[] // e.g., ["en", "es"]
   rating: number // Rating out of 5.0
   reviewCount?: number // Number of reviews
+  price?: number // Price in EUR
+  purchased?: boolean // Whether the tour has been purchased
+  purchasedAt?: string // Date the tour was purchased
 }
 
 export interface POI {
