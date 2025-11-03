@@ -5,6 +5,7 @@ import { Heart, MapPin, Clock } from "lucide-react-native"
 import { EmptyState } from "@/components/EmptyState"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
+import { TourCard } from "@/components/TourCard"
 import { Tour } from "@/models/types"
 import { useTourStore } from "@/stores/useTourStore"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
@@ -27,6 +28,7 @@ export default function FavoritesScreen() {
   const renderTourItem = ({ item }: { item: Tour }) => {
     const city = getCityById(item.cityId)
 
+    return <TourCard tour={item} variant="horizontal" />
     return (
       <Pressable
         style={themed($tourCard)}
@@ -81,14 +83,14 @@ export default function FavoritesScreen() {
 
   return (
     <Screen preset="fixed">
-      <View style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}>
-        <Text text="Favorites" weight="bold" size="xxl" />
+      <View style={[themed($header), { padding: spacing.md, borderBottomColor: colors.separator }]}>
+        <Text text="Favorites" weight="bold" size="xl" />
       </View>
       <FlatList
         data={favoriteTours}
         renderItem={renderTourItem}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[$listContent, { padding: spacing.lg }]}
+        contentContainerStyle={[$listContent, { padding: spacing.md }]}
         showsVerticalScrollIndicator={false}
       />
     </Screen>

@@ -273,6 +273,7 @@ const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
 
 const $tagline: ViewStyle = {
   paddingBottom: 20,
+  paddingTop: 16,
 }
 
 const $taglineText: TextStyle = {

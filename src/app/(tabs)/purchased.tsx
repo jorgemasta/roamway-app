@@ -2,12 +2,13 @@ import { FlatList, View, Pressable, type ViewStyle, type TextStyle } from "react
 import { useRouter } from "expo-router"
 import { ShoppingBag, MapPin, Clock, Lock } from "lucide-react-native"
 
-import { useAppTheme } from "@/theme/context"
-import { useTourStore } from "@/stores/useTourStore"
-import { Tour } from "@/models/types"
+import { EmptyState } from "@/components/EmptyState"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
-import { EmptyState } from "@/components/EmptyState"
+import { TourCard } from "@/components/TourCard"
+import { Tour } from "@/models/types"
+import { useTourStore } from "@/stores/useTourStore"
+import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
 /**
@@ -25,47 +26,15 @@ export default function PurchasedScreen() {
   const purchasedTours = tours.filter((tour) => tour.premium)
 
   const renderTourItem = ({ item }: { item: Tour }) => {
-    const city = getCityById(item.cityId)
-
-    return (
-      <Pressable
-        style={themed($tourCard)}
-        onPress={() => router.push(`/(tabs)/(explore)/tour/${item.id}`)}
-      >
-        <View style={$tourInfo}>
-          <View style={$tourHeader}>
-            <Text text={item.title} weight="semibold" size="md" style={$tourTitle} />
-            {city && (
-              <View style={$cityBadge}>
-                <MapPin size={14} color={colors.primary} />
-                <Text text={city.name} size="sm" style={[$cityName, themed($primaryColor)]} />
-              </View>
-            )}
-          </View>
-          <View style={$tourMeta}>
-            <View style={$metaItem}>
-              <Clock size={14} color={colors.textDim} />
-              <Text
-                text={`${item.durationMin} min`}
-                size="sm"
-                style={[$metaText, themed($textDimColor)]}
-              />
-            </View>
-            <View style={themed($premiumBadge)}>
-              <Lock size={12} color={colors.primary} />
-              <Text text="Purchased" size="xs" weight="semibold" style={[$premiumText, themed($primaryColor)]} />
-            </View>
-          </View>
-        </View>
-        <ShoppingBag size={20} color={colors.primary} />
-      </Pressable>
-    )
+    return <TourCard tour={item} variant="horizontal" />
   }
 
   if (purchasedTours.length === 0) {
     return (
       <Screen preset="fixed">
-        <View style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}>
+        <View
+          style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}
+        >
           <Text text="Purchased" weight="bold" size="xxl" />
         </View>
         <EmptyState
@@ -78,14 +47,14 @@ export default function PurchasedScreen() {
 
   return (
     <Screen preset="fixed">
-      <View style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}>
-        <Text text="Purchased" weight="bold" size="xxl" />
+      <View style={[themed($header), { padding: spacing.md, borderBottomColor: colors.separator }]}>
+        <Text text="Purchased" weight="bold" size="xl" />
       </View>
       <FlatList
         data={purchasedTours}
         renderItem={renderTourItem}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[$listContent, { padding: spacing.lg }]}
+        contentContainerStyle={[$listContent, { padding: spacing.md }]}
         showsVerticalScrollIndicator={false}
       />
     </Screen>
@@ -172,4 +141,3 @@ const $primaryColor: ThemedStyle<TextStyle> = (theme) => ({
 const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
 })
-

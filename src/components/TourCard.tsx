@@ -1,6 +1,6 @@
 import { Pressable, View, type ViewStyle, type TextStyle, type ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
-import { Heart, Clock, Star, Lock, MapPin } from "lucide-react-native"
+import { Clock, Star, Lock, MapPin } from "lucide-react-native"
 
 import { Tour } from "@/models/types"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
@@ -8,6 +8,7 @@ import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
 import { AutoImage } from "./AutoImage"
+import { PressableHeart } from "./PressableHeart"
 import { Text } from "./Text"
 
 const TOUR_CARD_WIDTH = 240
@@ -91,7 +92,7 @@ const StarRating = ({ rating, reviewCount }: StarRatingProps) => {
   )
 }
 
-export function TourCard({ tour, variant = "horizontal" }: TourCardProps) {
+export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
   const router = useRouter()
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
@@ -108,13 +109,16 @@ export function TourCard({ tour, variant = "horizontal" }: TourCardProps) {
   const totalPois = tour.defaultPoiOrder.length
   const progress = totalPois > 0 ? (visitedCount / totalPois) * 100 : 0
 
-  if (variant === "vertical") {
+  if (variant === "horizontal") {
     return (
       <Pressable
         onPress={() => router.push(`/(tabs)/(explore)/tour/${tour.id}`)}
         style={themed($verticalContainer)}
       >
-        {tour.coverUrl && <AutoImage source={{ uri: tour.coverUrl }} style={$verticalImage} />}
+        <View style={$verticalImageContainer}>
+          {tour.coverUrl && <AutoImage source={{ uri: tour.coverUrl }} style={$verticalImage} />}
+          <PressableHeart isFavorite={isFavorite} onPress={handleFavoritePress} />
+        </View>
         <View style={$verticalContent}>
           <View style={$tourHeader}>
             <View style={$tourTitleContainer}>
@@ -202,14 +206,7 @@ export function TourCard({ tour, variant = "horizontal" }: TourCardProps) {
             style={$image}
           />
         )}
-        <Pressable onPress={handleFavoritePress} style={themed($favoriteButton)}>
-          <Heart
-            size={18}
-            color={isFavorite ? "#EF4444" : colors.palette.neutral800}
-            fill={isFavorite ? "#EF4444" : "none"}
-            strokeWidth={2}
-          />
-        </Pressable>
+        <PressableHeart isFavorite={isFavorite} onPress={handleFavoritePress} />
       </View>
       <View style={$content}>
         <Text text={tour.title} weight="semiBold" size="md" numberOfLines={1} />
@@ -250,23 +247,6 @@ const $image: ImageStyle = {
   borderTopLeftRadius: 16,
   borderTopRightRadius: 16,
 }
-
-const $favoriteButton: ThemedStyle<ViewStyle> = (theme) => ({
-  alignItems: "center",
-  borderRadius: 16,
-  elevation: 3,
-  height: 32,
-  justifyContent: "center",
-  position: "absolute",
-  right: 8,
-  top: 8,
-  width: 32,
-  backgroundColor: `${theme.colors.palette.neutral100}E6`,
-  shadowColor: theme.colors.palette.neutral800,
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.1,
-  shadowRadius: 3,
-})
 
 const $content: ViewStyle = {
   padding: 12,
@@ -342,9 +322,15 @@ const $verticalContainer: ThemedStyle<ViewStyle> = (theme) => ({
   gap: 12,
 })
 
+const $verticalImageContainer: ViewStyle = {
+  width: 96,
+  height: 96,
+  position: "relative",
+}
+
 const $verticalImage: ImageStyle = {
-  width: 80,
-  height: 80,
+  width: "100%",
+  height: "100%",
   backgroundColor: "#E5E5E5",
   borderRadius: 12,
 }

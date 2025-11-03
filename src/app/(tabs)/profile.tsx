@@ -31,12 +31,12 @@ export default function ProfileScreen() {
 
   return (
     <Screen preset="scroll">
-      <View style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}>
-        <Text text="Settings" weight="bold" size="xxl" />
+      <View style={[themed($header), { padding: spacing.md, borderBottomColor: colors.separator }]}>
+        <Text text="Settings" weight="bold" size="xl" />
       </View>
 
       {/* Audio Settings */}
-      <View style={[$section, { marginTop: spacing.lg, paddingHorizontal: spacing.lg }]}>
+      <View style={[$section, { marginTop: spacing.md, paddingHorizontal: spacing.md }]}>
         <Text
           text="Audio"
           size="xs"
@@ -117,7 +117,9 @@ export default function ProfileScreen() {
           style={[
             themed($settingItem),
             {
-              backgroundColor: showResetConfirm ? colors.errorBackground : colors.palette.neutral100,
+              backgroundColor: showResetConfirm
+                ? colors.errorBackground
+                : colors.palette.neutral100,
             },
           ]}
           onPress={handleResetProgress}

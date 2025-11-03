@@ -34,7 +34,7 @@ export default function CityDetailScreen() {
   }
 
   const renderTourItem = ({ item }: { item: Tour }) => {
-    return <TourCard tour={item} variant="vertical" />
+    return <TourCard tour={item} variant="horizontal" />
   }
 
   return (
@@ -45,7 +45,7 @@ export default function CityDetailScreen() {
           title: city.name,
           headerBackTitle: "Cities",
           headerLeft: () => (
-            <Pressable onPress={() => router.back()} style={{ marginLeft: spacing.xs }}>
+            <Pressable onPress={() => router.back()}>
               <ChevronLeft size={24} color={colors.primary} />
             </Pressable>
           ),

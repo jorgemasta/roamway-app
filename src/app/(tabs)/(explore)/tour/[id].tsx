@@ -188,7 +188,7 @@ export default function TourDetailScreen() {
           title: tour.title,
           headerBackTitle: "Back",
           headerLeft: () => (
-            <Pressable onPress={() => router.back()} style={{ marginLeft: spacing.xs }}>
+            <Pressable onPress={() => router.back()}>
               <ChevronLeft size={24} color={colors.primary} />
             </Pressable>
           ),
@@ -200,7 +200,7 @@ export default function TourDetailScreen() {
           data={pois}
           renderItem={renderPoiItem}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={[$listContent, { paddingHorizontal: spacing.lg }]}
+          contentContainerStyle={[$listContent, { paddingHorizontal: spacing.md }]}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View>
