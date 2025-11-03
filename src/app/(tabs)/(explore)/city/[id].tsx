@@ -125,44 +125,41 @@ export default function CityDetailScreen() {
         }}
       />
 
-      <Screen preset="fixed">
-        <View
-          style={[
-            themed($cityHeader),
-            { padding: spacing.lg, borderBottomColor: colors.separator },
-          ]}
-        >
-          <Text text={city.name} weight="bold" size="xxl" />
-          <Text
-            text={city.country}
-            size="md"
-            style={[$cityCountry, themed($textDimColor), { marginTop: spacing.xxs }]}
-          />
-          {city.description && (
-            <Text
-              text={city.description}
-              size="sm"
-              style={[$cityDescription, themed($textDimColor), { marginTop: spacing.sm }]}
-            />
-          )}
-        </View>
-
-        <View style={[$toursSection, { padding: spacing.lg }]}>
-          <Text
-            text={`Tours (${tours.length})`}
-            weight="semiBold"
-            size="md"
-            style={[$sectionTitle, { marginBottom: spacing.md }]}
-          />
-
-          <FlatList
-            data={tours}
-            renderItem={renderTourItem}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={$listContent}
-            showsVerticalScrollIndicator={false}
-          />
-        </View>
+      <Screen preset="fixed" safeAreaEdges={[]}>
+        <FlatList
+          data={tours}
+          renderItem={renderTourItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={[$listContent, { paddingHorizontal: spacing.lg }]}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View>
+              <View
+                style={[
+                  themed($cityHeader),
+                  { paddingVertical: spacing.lg, borderBottomColor: colors.separator },
+                ]}
+              >
+                <Text text={city.name} weight="bold" size="xxl" />
+                {city.description && (
+                  <Text
+                    text={city.description}
+                    size="sm"
+                    style={[$cityDescription, themed($textDimColor), { marginTop: spacing.sm }]}
+                  />
+                )}
+              </View>
+              <View style={[$toursSection, { paddingTop: spacing.lg }]}>
+                <Text
+                  text={`Tours (${tours.length})`}
+                  weight="semiBold"
+                  size="md"
+                  style={[$sectionTitle, { marginBottom: spacing.md }]}
+                />
+              </View>
+            </View>
+          }
+        />
       </Screen>
     </>
   )
@@ -172,17 +169,11 @@ const $cityHeader: ThemedStyle<ViewStyle> = () => ({
   borderBottomWidth: 1,
 })
 
-const $cityCountry: TextStyle = {
-  marginTop: 4,
-}
-
 const $cityDescription: TextStyle = {
   lineHeight: 20,
 }
 
-const $toursSection: ViewStyle = {
-  flex: 1,
-}
+const $toursSection: ViewStyle = {}
 
 const $sectionTitle: TextStyle = {}
 

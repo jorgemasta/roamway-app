@@ -195,99 +195,105 @@ export default function TourDetailScreen() {
         }}
       />
 
-      <Screen preset="fixed">
-        {/* Tour Header */}
-        <View
-          style={[
-            themed($tourHeader),
-            { padding: spacing.lg, borderBottomColor: colors.separator },
-          ]}
-        >
-          <Text text={tour.title} weight="bold" size="xl" style={$tourTitle} />
-          {tour.summary && (
-            <Text
-              text={tour.summary}
-              size="sm"
-              style={[$tourSummary, themed($textDimColor), { marginTop: spacing.xs }]}
-            />
-          )}
+      <Screen preset="fixed" safeAreaEdges={[]}>
+        <FlatList
+          data={pois}
+          renderItem={renderPoiItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={[$listContent, { paddingHorizontal: spacing.lg }]}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View>
+              {/* Tour Header */}
+              <View
+                style={[
+                  themed($tourHeader),
+                  {
+                    paddingVertical: spacing.lg,
+                    borderBottomColor: colors.separator,
+                  },
+                ]}
+              >
+                <Text text={tour.title} weight="bold" size="xl" style={$tourTitle} />
+                {tour.summary && (
+                  <Text
+                    text={tour.summary}
+                    size="sm"
+                    style={[$tourSummary, themed($textDimColor), { marginTop: spacing.xs }]}
+                  />
+                )}
 
-          <View style={$tourStats}>
-            <View style={$statItem}>
-              <Text
-                text={String(tour.durationMin)}
-                weight="bold"
-                size="xl"
-                style={[$statValue, themed($primaryColor)]}
-              />
-              <Text text="minutes" size="xs" style={[$statLabel, themed($textDimColor)]} />
-            </View>
-            <View style={themed($statDivider)} />
-            <View style={$statItem}>
-              <Text
-                text={String(totalPois)}
-                weight="bold"
-                size="xl"
-                style={[$statValue, themed($primaryColor)]}
-              />
-              <Text text="stops" size="xs" style={[$statLabel, themed($textDimColor)]} />
-            </View>
-            <View style={themed($statDivider)} />
-            <View style={$statItem}>
-              <Text
-                text={String(visitedCount)}
-                weight="bold"
-                size="xl"
-                style={[$statValue, themed($primaryColor)]}
-              />
-              <Text text="visited" size="xs" style={[$statLabel, themed($textDimColor)]} />
-            </View>
-          </View>
+                <View style={$tourStats}>
+                  <View style={$statItem}>
+                    <Text
+                      text={String(tour.durationMin)}
+                      weight="bold"
+                      size="xl"
+                      style={[$statValue, themed($primaryColor)]}
+                    />
+                    <Text text="minutes" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                  </View>
+                  <View style={themed($statDivider)} />
+                  <View style={$statItem}>
+                    <Text
+                      text={String(totalPois)}
+                      weight="bold"
+                      size="xl"
+                      style={[$statValue, themed($primaryColor)]}
+                    />
+                    <Text text="stops" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                  </View>
+                  <View style={themed($statDivider)} />
+                  <View style={$statItem}>
+                    <Text
+                      text={String(visitedCount)}
+                      weight="bold"
+                      size="xl"
+                      style={[$statValue, themed($primaryColor)]}
+                    />
+                    <Text text="visited" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                  </View>
+                </View>
 
-          {progress > 0 && (
-            <View style={$progressBarContainer}>
-              <View style={themed($progressBar)}>
-                <View
-                  style={[
-                    $progressFill,
-                    { width: `${progress}%`, backgroundColor: colors.primary },
-                  ]}
+                {progress > 0 && (
+                  <View style={$progressBarContainer}>
+                    <View style={themed($progressBar)}>
+                      <View
+                        style={[
+                          $progressFill,
+                          { width: `${progress}%`, backgroundColor: colors.primary },
+                        ]}
+                      />
+                    </View>
+                    <Text
+                      text={`${Math.round(progress)}%`}
+                      size="sm"
+                      weight="semiBold"
+                      style={[$progressText, themed($primaryColor)]}
+                    />
+                  </View>
+                )}
+
+                <Button
+                  text="Play Tour"
+                  onPress={handlePlayTour}
+                  style={themed($playButton)}
+                  textStyle={[$playButtonText, themed($primaryTextColor)]}
+                  LeftAccessory={(props) => (
+                    <View {...props}>
+                      <Play size={24} color={colors.palette.neutral100} />
+                    </View>
+                  )}
                 />
               </View>
-              <Text
-                text={`${Math.round(progress)}%`}
-                size="sm"
-                weight="semiBold"
-                style={[$progressText, themed($primaryColor)]}
-              />
-            </View>
-          )}
 
-          <Button
-            text="Play Tour"
-            onPress={handlePlayTour}
-            style={themed($playButton)}
-            textStyle={[$playButtonText, themed($primaryTextColor)]}
-            LeftAccessory={(props) => (
-              <View {...props}>
-                <Play size={24} color={colors.palette.neutral100} />
+              {/* POIs Section Title */}
+              <View style={[$poisSection, { paddingTop: spacing.lg }]}>
+                <Text text="Points of Interest" weight="semiBold" size="md" style={$sectionTitle} />
               </View>
-            )}
-          />
-        </View>
-
-        {/* POIs List */}
-        <View style={[$poisSection, { padding: spacing.lg }]}>
-          <Text text="Points of Interest" weight="semiBold" size="md" style={$sectionTitle} />
-
-          <FlatList
-            data={pois}
-            renderItem={renderPoiItem}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={$listContent}
-            showsVerticalScrollIndicator={false}
-          />
-        </View>
+            </View>
+          }
+        />
       </Screen>
     </>
   )
@@ -370,9 +376,7 @@ const $playButtonText: TextStyle = {
   marginLeft: 8,
 }
 
-const $poisSection: ViewStyle = {
-  flex: 1,
-}
+const $poisSection: ViewStyle = {}
 
 const $sectionTitle: TextStyle = {
   marginBottom: 16,
