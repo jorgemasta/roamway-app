@@ -24,8 +24,8 @@ export default function PlayerScreen() {
   const currentPoiId = useAudioStore((state) => state.currentPoiId)
   const currentTourId = useAudioStore((state) => state.currentTourId)
   const isPlaying = useAudioStore((state) => state.isPlaying)
-  const positionSec = useAudioStore((state) => state.positionSec) || 300
-  const durationSec = useAudioStore((state) => state.durationSec) || 2000
+  const positionSec = useAudioStore((state) => state.positionSec)
+  const durationSec = useAudioStore((state) => state.durationSec)
 
   const getPoiById = useTourStore((state) => state.getPoiById)
   const getTourById = useTourStore((state) => state.getTourById)
