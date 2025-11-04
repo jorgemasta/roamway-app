@@ -15,6 +15,7 @@ const palette = {
   primary300: "#FFB8AD",
   primary400: "#FF957A",
   primary500: "#FF5533",
+  primary550: "#D93626",
   primary600: "#E64433",
   primary700: "#CC3322",
   primary800: "#B32211",
@@ -59,4 +60,8 @@ export const colors = {
   separator: palette.neutral300,
   error: palette.angry500,
   errorBackground: palette.angry100,
+  /**
+   * Primary background color for prominent surfaces with white text.
+   */
+  primaryBackground: palette.primary550,
 } as const

@@ -65,10 +65,8 @@ export default function TourDetailScreen() {
 
       if (startPoi) {
         await audioPlayer.playTour(tour.id, tour.title, pois, startPoi.id)
-        Alert.alert(
-          translate("common:playing"),
-          translate("tourDetailScreen:alerts.started", { tourTitle: tour.title }),
-        )
+        // Open full player modal after starting playback
+        router.push("/player")
       }
     } catch (error) {
       Alert.alert(
@@ -98,6 +96,8 @@ export default function TourDetailScreen() {
 
     try {
       await audioPlayer.playTour(tour.id, tour.title, pois, poi.id)
+      // Open full player modal after starting playback
+      router.push("/player")
     } catch {
       Alert.alert(
         translate("common:error"),

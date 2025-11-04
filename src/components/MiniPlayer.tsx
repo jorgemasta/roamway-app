@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { Animated, Pressable, View, type ViewStyle, type TextStyle, ImageStyle } from "react-native"
+import { Animated, Pressable, View, type ViewStyle, ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
 import { Play, Pause } from "lucide-react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -61,8 +61,8 @@ export default function MiniPlayer() {
   }
 
   const handlePress = () => {
-    if (currentTourId) {
-      router.push(`/(tabs)/(explore)/tour/${currentTourId}`)
+    if (currentPoiId) {
+      router.push("/player")
     }
   }
 
@@ -165,8 +165,4 @@ const $thumbnailIcon: ThemedStyle<ViewStyle> = (theme) => ({
 const $info: ViewStyle = {
   flex: 1,
   marginRight: 12,
-}
-
-const $tourTitle: TextStyle = {
-  marginTop: 2,
 }
