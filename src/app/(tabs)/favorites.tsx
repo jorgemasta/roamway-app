@@ -55,7 +55,7 @@ export default function FavoritesScreen() {
             </View>
             {item.premium && (
               <View style={themed($premiumBadge)}>
-                <Text text="Premium" size="xs" weight="semiBold" style={themed($primaryColor)} />
+                <Text tx="favoritesScreen:premium" size="xs" weight="semiBold" style={themed($primaryColor)} />
               </View>
             )}
           </View>
@@ -71,11 +71,11 @@ export default function FavoritesScreen() {
         <View
           style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}
         >
-          <Text text="Favorites" weight="bold" size="xxl" />
+          <Text tx="favoritesScreen:title" weight="bold" size="xxl" />
         </View>
         <EmptyState
-          heading="No favorites yet"
-          content="Tap the heart icon on any tour to add it to your favorites"
+          headingTx="favoritesScreen:noFavorites"
+          contentTx="favoritesScreen:emptyState"
         />
       </Screen>
     )
@@ -84,7 +84,7 @@ export default function FavoritesScreen() {
   return (
     <Screen preset="fixed">
       <View style={[themed($header), { padding: spacing.md, borderBottomColor: colors.separator }]}>
-        <Text text="Favorites" weight="bold" size="xl" />
+        <Text tx="favoritesScreen:title" weight="bold" size="xl" />
       </View>
       <FlatList
         data={favoriteTours}

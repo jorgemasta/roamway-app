@@ -1,13 +1,14 @@
 import { useState } from "react"
 import { View, Pressable, FlatList, type ViewStyle, type TextStyle } from "react-native"
 import { useRouter } from "expo-router"
-import { ChevronDown, ChevronUp, Globe, Search } from "lucide-react-native"
+import { ChevronDown, ChevronUp, Search } from "lucide-react-native"
 
 import { CityCard } from "@/components/CityCard"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TextField } from "@/components/TextField"
 import { TourCard } from "@/components/TourCard"
+import { TxKeyPath } from "@/i18n"
 import { useTourStore } from "@/stores/useTourStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -25,36 +26,31 @@ export default function ExploreScreen() {
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>(null)
 
   // FAQ data
-  const faqs = [
+  const faqs: Array<{ id: string; questionTx: TxKeyPath; answerTx: TxKeyPath }> = [
     {
       id: "1",
-      question: "How do audio tours work?",
-      answer:
-        "Roamway audio tours guide you through destinations using GPS-based navigation. Each tour includes multiple points of interest with audio commentary that plays automatically as you arrive at each location.",
+      questionTx: "exploreScreen:faq.question1",
+      answerTx: "exploreScreen:faq.answer1",
     },
     {
       id: "2",
-      question: "Do I need an internet connection?",
-      answer:
-        "You can download tours for offline use. Once downloaded, tours work completely offline, perfect for traveling without data plans.",
+      questionTx: "exploreScreen:faq.question2",
+      answerTx: "exploreScreen:faq.answer2",
     },
     {
       id: "3",
-      question: "Are the tours available in multiple languages?",
-      answer:
-        "Yes! Most tours support multiple languages. Select your preferred language when starting a tour. Available languages vary by tour.",
+      questionTx: "exploreScreen:faq.question3",
+      answerTx: "exploreScreen:faq.answer3",
     },
     {
       id: "4",
-      question: "What is the difference between free and premium tours?",
-      answer:
-        "Free tours give you access to basic content. Premium tours include exclusive content, detailed historical context, and additional points of interest. You can upgrade to premium within the app.",
+      questionTx: "exploreScreen:faq.question4",
+      answerTx: "exploreScreen:faq.answer4",
     },
     {
       id: "5",
-      question: "Can I pause and resume a tour?",
-      answer:
-        "Absolutely! You can pause at any time and resume later. Your progress is automatically saved, so you can continue from where you left off.",
+      questionTx: "exploreScreen:faq.question5",
+      answerTx: "exploreScreen:faq.answer5",
     },
   ]
 
@@ -82,22 +78,12 @@ export default function ExploreScreen() {
     <Screen preset="scroll" style={themed($screen)}>
       {/* Header: Brand and Language Selector */}
       <View style={[themed($header), { paddingHorizontal: spacing.md, paddingTop: spacing.md }]}>
-        <Text text="Roamway" weight="bold" size="xl" style={themed($primaryText)} />
-        <Pressable style={$languageButton}>
-          <Globe size={18} color={colors.text} />
-          <Text text="English" size="sm" style={[$languageText, themed($textColor)]} />
-          <ChevronDown size={16} color={colors.text} />
-        </Pressable>
+        <Text tx="exploreScreen:brandName" weight="bold" size="xl" style={themed($primaryText)} />
       </View>
 
       {/* Tagline */}
-      <View style={[$tagline, { paddingHorizontal: spacing.md, paddingBottom: spacing.md }]}>
-        <Text
-          text="The world's best audio tours are here."
-          weight="semiBold"
-          size="xxl"
-          style={$taglineText}
-        />
+      <View style={themed($tagline)}>
+        <Text tx="exploreScreen:tagline" weight="semiBold" size="xxl" style={$taglineText} />
       </View>
 
       {/* Search Input */}
@@ -105,7 +91,7 @@ export default function ExploreScreen() {
         <TextField
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder="Search places and activities"
+          placeholderTx="exploreScreen:searchPlaceholder"
           containerStyle={$searchInput}
           inputWrapperStyle={themed($searchInputWrapper)}
           style={themed($searchInputText)}
@@ -123,7 +109,7 @@ export default function ExploreScreen() {
           <View
             style={[$sectionHeader, { paddingHorizontal: spacing.md, marginBottom: spacing.sm }]}
           >
-            <Text text="Featured destinations" weight="bold" size="lg" />
+            <Text tx="exploreScreen:featuredDestinations" weight="bold" size="lg" />
           </View>
           <FlatList
             horizontal
@@ -141,7 +127,7 @@ export default function ExploreScreen() {
               { paddingHorizontal: spacing.md, marginBottom: spacing.sm, marginTop: spacing.lg },
             ]}
           >
-            <Text text="Most popular tours" weight="bold" size="lg" />
+            <Text tx="exploreScreen:mostPopularTours" weight="bold" size="lg" />
           </View>
           <FlatList
             horizontal
@@ -159,7 +145,7 @@ export default function ExploreScreen() {
               { paddingHorizontal: spacing.md, marginTop: spacing.lg, marginBottom: spacing.sm },
             ]}
           >
-            <Text text="Frequently Asked Questions" weight="bold" size="lg" />
+            <Text tx="exploreScreen:faqTitle" weight="bold" size="lg" />
           </View>
           <View
             style={[
@@ -172,7 +158,7 @@ export default function ExploreScreen() {
               return (
                 <Pressable key={faq.id} onPress={() => toggleFaq(faq.id)} style={themed($faqItem)}>
                   <View style={$faqHeader}>
-                    <Text text={faq.question} weight="semiBold" size="md" style={$faqQuestion} />
+                    <Text tx={faq.questionTx} weight="semiBold" size="md" style={$faqQuestion} />
                     {isExpanded ? (
                       <ChevronUp size={20} color={colors.textDim} />
                     ) : (
@@ -182,7 +168,7 @@ export default function ExploreScreen() {
                   {isExpanded && (
                     <View style={$faqAnswer}>
                       <Text
-                        text={faq.answer}
+                        tx={faq.answerTx}
                         size="sm"
                         style={[$faqAnswerText, themed($textDimColor)]}
                       />
@@ -199,7 +185,12 @@ export default function ExploreScreen() {
         <View style={[$searchResults, { paddingHorizontal: spacing.md }]}>
           {filteredCities.length > 0 && (
             <View style={$searchSection}>
-              <Text text="Cities" weight="semiBold" size="md" style={$searchSectionTitle} />
+              <Text
+                tx="exploreScreen:cities"
+                weight="semiBold"
+                size="md"
+                style={$searchSectionTitle}
+              />
               {filteredCities.map((city) => (
                 <Pressable
                   key={city.id}
@@ -213,7 +204,12 @@ export default function ExploreScreen() {
           )}
           {filteredTours.length > 0 && (
             <View style={$searchSection}>
-              <Text text="Tours" weight="semiBold" size="md" style={$searchSectionTitle} />
+              <Text
+                tx="exploreScreen:tours"
+                weight="semiBold"
+                size="md"
+                style={$searchSectionTitle}
+              />
               {filteredTours.map((tour) => (
                 <Pressable
                   key={tour.id}
@@ -227,7 +223,7 @@ export default function ExploreScreen() {
           )}
           {filteredCities.length === 0 && filteredTours.length === 0 && (
             <View style={$emptySearch}>
-              <Text text="No results found" size="md" style={themed($textDimColor)} />
+              <Text tx="exploreScreen:noResults" size="md" style={themed($textDimColor)} />
             </View>
           )}
         </View>
@@ -247,34 +243,18 @@ const $header: ThemedStyle<ViewStyle> = () => ({
   paddingBottom: 16,
 })
 
-const $languageButton: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  gap: 6,
-  paddingHorizontal: 12,
-  paddingVertical: 6,
-}
-
-const $languageText: TextStyle = {
-  marginHorizontal: 4,
-}
-
 const $primaryText: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.primary,
-})
-
-const $textColor: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.text,
 })
 
 const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
 })
 
-const $tagline: ViewStyle = {
-  paddingBottom: 20,
-  paddingTop: 16,
-}
+const $tagline: ThemedStyle<ViewStyle> = (theme) => ({
+  paddingHorizontal: theme.spacing.md,
+  paddingBottom: theme.spacing.md,
+})
 
 const $taglineText: TextStyle = {
   lineHeight: 40,

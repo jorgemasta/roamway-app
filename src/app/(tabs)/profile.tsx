@@ -1,10 +1,12 @@
 import { useState } from "react"
-import { View, Pressable, Alert, type ViewStyle, type TextStyle } from "react-native"
+import { View, Pressable, Alert, Linking, type ViewStyle, type TextStyle } from "react-native"
+import i18n from "i18next"
 import { ChevronRight, Globe, Gauge, Volume2, Trash2 } from "lucide-react-native"
 
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { Switch } from "@/components/Toggle/Switch"
+import { translate } from "@/i18n/translate"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -22,36 +24,61 @@ export default function ProfileScreen() {
     if (showResetConfirm) {
       await resetProgress()
       setShowResetConfirm(false)
-      Alert.alert("Success", "Progress reset successfully")
+      Alert.alert(translate("common:success"), translate("profileScreen:alerts.resetSuccess"))
     } else {
       setShowResetConfirm(true)
       setTimeout(() => setShowResetConfirm(false), 3000)
     }
   }
 
+  const handleOpenLanguageSettings = async () => {
+    try {
+      await Linking.openSettings()
+    } catch (error) {
+      console.error("Failed to open settings:", error)
+    }
+  }
+
+  const getLanguageDisplayName = (): string => {
+    // Get the current active language from i18n
+    const currentLanguage = i18n.language?.split("-")[0] || "en"
+    const languageNames: Record<string, string> = {
+      en: "English",
+      es: "Español",
+      fr: "Français",
+      de: "Deutsch",
+      it: "Italiano",
+    }
+    return languageNames[currentLanguage] || currentLanguage
+  }
+
   return (
     <Screen preset="scroll">
       <View style={[themed($header), { padding: spacing.md, borderBottomColor: colors.separator }]}>
-        <Text text="Settings" weight="bold" size="xl" />
+        <Text tx="profileScreen:title" weight="bold" size="xl" />
       </View>
 
       {/* Audio Settings */}
       <View style={[$section, { marginTop: spacing.md, paddingHorizontal: spacing.md }]}>
         <Text
-          text="Audio"
+          tx="profileScreen:audio"
           size="xs"
           weight="semiBold"
           style={[$sectionTitle, themed($textDimColor)]}
         />
 
-        <Pressable style={themed($settingItem)}>
+        <Pressable style={themed($settingItem)} onPress={handleOpenLanguageSettings}>
           <View style={$settingLeft}>
             <Globe size={20} color={colors.primary} />
-            <Text text="Language" size="md" style={[$settingLabel, { marginLeft: spacing.sm }]} />
+            <Text
+              tx="profileScreen:language"
+              size="md"
+              style={[$settingLabel, { marginLeft: spacing.sm }]}
+            />
           </View>
           <View style={$settingRight}>
             <Text
-              text={settings.language === "en" ? "English" : "Español"}
+              text={getLanguageDisplayName()}
               size="md"
               style={[$settingValue, themed($textDimColor), { marginRight: spacing.xs }]}
             />
@@ -63,7 +90,7 @@ export default function ProfileScreen() {
           <View style={$settingLeft}>
             <Gauge size={20} color={colors.primary} />
             <Text
-              text="Default Speed"
+              tx="profileScreen:defaultSpeed"
               size="md"
               style={[$settingLabel, { marginLeft: spacing.sm }]}
             />
@@ -82,7 +109,7 @@ export default function ProfileScreen() {
       {/* Playback Settings */}
       <View style={[$section, { marginTop: spacing.lg, paddingHorizontal: spacing.lg }]}>
         <Text
-          text="Playback"
+          tx="profileScreen:playback"
           size="xs"
           weight="semiBold"
           style={[$sectionTitle, themed($textDimColor)]}
@@ -92,7 +119,7 @@ export default function ProfileScreen() {
           <View style={$settingLeft}>
             <Volume2 size={20} color={colors.primary} />
             <Text
-              text="Auto-advance to next"
+              tx="profileScreen:autoAdvance"
               size="md"
               style={[$settingLabel, { marginLeft: spacing.sm }]}
             />
@@ -107,7 +134,7 @@ export default function ProfileScreen() {
       {/* Data Settings */}
       <View style={[$section, { marginTop: spacing.lg, paddingHorizontal: spacing.lg }]}>
         <Text
-          text="Data"
+          tx="profileScreen:data"
           size="xs"
           weight="semiBold"
           style={[$sectionTitle, themed($textDimColor)]}
@@ -127,7 +154,7 @@ export default function ProfileScreen() {
           <View style={$settingLeft}>
             <Trash2 size={20} color={showResetConfirm ? colors.error : colors.primary} />
             <Text
-              text={showResetConfirm ? "Tap again to confirm" : "Reset all progress"}
+              tx={showResetConfirm ? "profileScreen:resetConfirm" : "profileScreen:resetProgress"}
               size="md"
               weight={showResetConfirm ? "semiBold" : "normal"}
               style={[
@@ -145,9 +172,14 @@ export default function ProfileScreen() {
 
       {/* App Info */}
       <View style={[$footer, { padding: spacing.xl }]}>
-        <Text text="Roamway MVP v0.1.0" size="sm" weight="semiBold" style={themed($textDimColor)} />
         <Text
-          text="Audio-first city tours"
+          tx="profileScreen:appVersion"
+          size="sm"
+          weight="semiBold"
+          style={themed($textDimColor)}
+        />
+        <Text
+          tx="profileScreen:appTagline"
           size="xs"
           style={[themed($textDimColor), { marginTop: spacing.xxs }]}
         />

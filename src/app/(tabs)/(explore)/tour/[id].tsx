@@ -3,6 +3,7 @@ import { FlatList, View, Pressable, Alert, type ViewStyle, type TextStyle } from
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { Play, Clock, CheckCircle, Circle, Lock, ChevronLeft, MapPin } from "lucide-react-native"
 
+import { translate } from "@/i18n/translate"
 import { Button } from "@/components/Button"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
@@ -46,7 +47,7 @@ export default function TourDetailScreen() {
   if (!tour) {
     return (
       <Screen preset="fixed">
-        <Text text="Tour not found" />
+        <Text tx="tourDetailScreen:tourNotFound" />
       </Screen>
     )
   }
@@ -64,10 +65,16 @@ export default function TourDetailScreen() {
 
       if (startPoi) {
         await audioPlayer.playTour(tour.id, tour.title, pois, startPoi.id)
-        Alert.alert("Playing", `Started ${tour.title}`)
+        Alert.alert(
+          translate("common:playing"),
+          translate("tourDetailScreen:alerts.started", { tourTitle: tour.title }),
+        )
       }
     } catch (error) {
-      Alert.alert("Error", "Failed to start playback")
+      Alert.alert(
+        translate("common:error"),
+        translate("tourDetailScreen:alerts.failedToStartPlayback"),
+      )
       console.error(error)
     }
   }
@@ -75,17 +82,27 @@ export default function TourDetailScreen() {
   const handlePoiPress = async (poi: POI) => {
     // Check if premium and locked (POIs inherit premium status from tour)
     if (tour.premium) {
-      Alert.alert("Premium Content", "This tour requires a premium subscription", [
-        { text: "Maybe Later", style: "cancel" },
-        { text: "View Plans", onPress: () => console.log("Show paywall") },
-      ])
+      Alert.alert(
+        translate("common:premiumContent"),
+        translate("tourDetailScreen:alerts.premiumSubscriptionRequired"),
+        [
+          { text: translate("common:maybeLater"), style: "cancel" },
+          {
+            text: translate("common:viewPlans"),
+            onPress: () => console.log("Show paywall"),
+          },
+        ],
+      )
       return
     }
 
     try {
       await audioPlayer.playTour(tour.id, tour.title, pois, poi.id)
     } catch {
-      Alert.alert("Error", "Failed to start playback")
+      Alert.alert(
+        translate("common:error"),
+        translate("tourDetailScreen:alerts.failedToStartPlayback"),
+      )
     }
   }
 
@@ -103,7 +120,10 @@ export default function TourDetailScreen() {
         address: poi.address,
       })
     } else {
-      Alert.alert("Location unavailable", "No location data for this POI")
+      Alert.alert(
+        translate("common:locationUnavailable"),
+        translate("tourDetailScreen:alerts.noLocationData"),
+      )
     }
   }
 
@@ -153,7 +173,7 @@ export default function TourDetailScreen() {
                   <Pressable style={themed($mapButton)} onPress={() => handleOpenDirections(item)}>
                     <MapPin size={14} color={colors.primary} />
                     <Text
-                      text="Directions"
+                      tx="tourDetailScreen:directions"
                       size="xs"
                       weight="medium"
                       style={[$mapButtonText, themed($primaryColor)]}
@@ -186,7 +206,7 @@ export default function TourDetailScreen() {
         options={{
           headerShown: true,
           title: tour.title,
-          headerBackTitle: "Back",
+          headerBackTitle: translate("tourDetailScreen:back"),
           headerLeft: () => (
             <Pressable onPress={() => router.back()}>
               <ChevronLeft size={24} color={colors.primary} />
@@ -231,7 +251,7 @@ export default function TourDetailScreen() {
                       size="xl"
                       style={[$statValue, themed($primaryColor)]}
                     />
-                    <Text text="minutes" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                    <Text tx="tourDetailScreen:minutes" size="xs" style={[$statLabel, themed($textDimColor)]} />
                   </View>
                   <View style={themed($statDivider)} />
                   <View style={$statItem}>
@@ -241,7 +261,7 @@ export default function TourDetailScreen() {
                       size="xl"
                       style={[$statValue, themed($primaryColor)]}
                     />
-                    <Text text="stops" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                    <Text tx="tourDetailScreen:stops" size="xs" style={[$statLabel, themed($textDimColor)]} />
                   </View>
                   <View style={themed($statDivider)} />
                   <View style={$statItem}>
@@ -251,7 +271,7 @@ export default function TourDetailScreen() {
                       size="xl"
                       style={[$statValue, themed($primaryColor)]}
                     />
-                    <Text text="visited" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                    <Text tx="tourDetailScreen:visited" size="xs" style={[$statLabel, themed($textDimColor)]} />
                   </View>
                 </View>
 
@@ -275,7 +295,7 @@ export default function TourDetailScreen() {
                 )}
 
                 <Button
-                  text="Play Tour"
+                  tx="tourDetailScreen:playTour"
                   onPress={handlePlayTour}
                   style={themed($playButton)}
                   textStyle={[$playButtonText, themed($primaryTextColor)]}
@@ -289,7 +309,7 @@ export default function TourDetailScreen() {
 
               {/* POIs Section Title */}
               <View style={[$poisSection, { paddingTop: spacing.lg }]}>
-                <Text text="Points of Interest" weight="semiBold" size="md" style={$sectionTitle} />
+                <Text tx="tourDetailScreen:pointsOfInterest" weight="semiBold" size="md" style={$sectionTitle} />
               </View>
             </View>
           }

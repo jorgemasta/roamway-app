@@ -2,6 +2,7 @@ import { FlatList, View, Pressable, type ViewStyle, type TextStyle } from "react
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { ChevronLeft } from "lucide-react-native"
 
+import { translate } from "@/i18n/translate"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
@@ -28,7 +29,7 @@ export default function CityDetailScreen() {
   if (!city) {
     return (
       <Screen preset="fixed">
-        <Text text="City not found" />
+        <Text tx="cityDetailScreen:cityNotFound" />
       </Screen>
     )
   }
@@ -43,7 +44,7 @@ export default function CityDetailScreen() {
         options={{
           headerShown: true,
           title: city.name,
-          headerBackTitle: "Cities",
+          headerBackTitle: translate("cityDetailScreen:cities"),
           headerLeft: () => (
             <Pressable onPress={() => router.back()}>
               <ChevronLeft size={24} color={colors.primary} />
@@ -78,7 +79,7 @@ export default function CityDetailScreen() {
               </View>
               <View style={[$toursSection, { paddingTop: spacing.lg }]}>
                 <Text
-                  text={`Tours (${tours.length})`}
+                  text={`${translate("cityDetailScreen:tours")} (${tours.length})`}
                   weight="semiBold"
                   size="md"
                   style={[$sectionTitle, { marginBottom: spacing.md }]}

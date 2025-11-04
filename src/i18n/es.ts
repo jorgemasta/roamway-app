@@ -2,9 +2,16 @@ import { Translations } from "./en"
 
 const es: Translations = {
   common: {
-    ok: "OK",
+    ok: "¡OK!",
     cancel: "Cancelar",
     back: "Volver",
+    success: "Éxito",
+    error: "Error",
+    playing: "Reproduciendo",
+    premiumContent: "Contenido Premium",
+    locationUnavailable: "Ubicación no disponible",
+    maybeLater: "Quizás más tarde",
+    viewPlans: "Ver Planes",
   },
   welcomeScreen: {
     postscript:
@@ -25,6 +32,95 @@ const es: Translations = {
         "No se han encontrado datos por el momento. Intenta darle clic en el botón para refrescar o recargar la app.",
       button: "Intentemos de nuevo",
     },
+  },
+  exploreScreen: {
+    brandName: "Roamway",
+    language: "Español",
+    tagline: "Las mejores audioguías del mundo están aquí.",
+    searchPlaceholder: "Buscar lugares y actividades",
+    featuredDestinations: "Destinos destacados",
+    mostPopularTours: "Tours más populares",
+    faqTitle: "Preguntas Frecuentes",
+    cities: "Ciudades",
+    tours: "Tours",
+    noResults: "No se encontraron resultados",
+    faq: {
+      question1: "¿Cómo funcionan las audioguías?",
+      answer1:
+        "Las audioguías de Roamway te guían por destinos usando navegación basada en GPS. Cada tour incluye múltiples puntos de interés con comentarios de audio que se reproducen automáticamente al llegar a cada ubicación.",
+      question2: "¿Necesito conexión a internet?",
+      answer2:
+        "Puedes descargar tours para uso offline. Una vez descargados, los tours funcionan completamente sin conexión, perfecto para viajar sin planes de datos.",
+      question3: "¿Están los tours disponibles en múltiples idiomas?",
+      answer3:
+        "¡Sí! La mayoría de los tours soportan múltiples idiomas. Selecciona tu idioma preferido al iniciar un tour. Los idiomas disponibles varían según el tour.",
+      question4: "¿Cuál es la diferencia entre tours gratuitos y premium?",
+      answer4:
+        "Los tours gratuitos te dan acceso a contenido básico. Los tours premium incluyen contenido exclusivo, contexto histórico detallado y puntos de interés adicionales. Puedes actualizar a premium dentro de la app.",
+      question5: "¿Puedo pausar y reanudar un tour?",
+      answer5:
+        "¡Absolutamente! Puedes pausar en cualquier momento y reanudar más tarde. Tu progreso se guarda automáticamente, así que puedes continuar desde donde lo dejaste.",
+    },
+  },
+  profileScreen: {
+    title: "Configuración",
+    audio: "Audio",
+    language: "Idioma",
+    defaultSpeed: "Velocidad por defecto",
+    playback: "Reproducción",
+    autoAdvance: "Avanzar automáticamente al siguiente",
+    data: "Datos",
+    resetProgress: "Restablecer todo el progreso",
+    resetConfirm: "Toca de nuevo para confirmar",
+    appVersion: "Roamway MVP v0.1.0",
+    appTagline: "Tours urbanos centrados en audio",
+    alerts: {
+      resetSuccess: "Progreso restablecido exitosamente",
+      failedToStartPlayback: "Error al iniciar la reproducción",
+    },
+  },
+  tourDetailScreen: {
+    tourNotFound: "Tour no encontrado",
+    directions: "Direcciones",
+    minutes: "minutos",
+    stops: "paradas",
+    visited: "visitado",
+    playTour: "Reproducir Tour",
+    pointsOfInterest: "Puntos de Interés",
+    back: "Volver",
+    alerts: {
+      started: "Iniciado {{tourTitle}}",
+      failedToStartPlayback: "Error al iniciar la reproducción",
+      premiumSubscriptionRequired: "Este tour requiere una suscripción premium",
+      noLocationData: "No hay datos de ubicación para este POI",
+    },
+  },
+  favoritesScreen: {
+    title: "Favoritos",
+    premium: "Premium",
+    noFavorites: "Aún no hay favoritos",
+    emptyState: "Toca el icono de corazón en cualquier tour para agregarlo a tus favoritos",
+  },
+  purchasedScreen: {
+    title: "Comprados",
+    noPurchased: "No hay tours comprados",
+    emptyState:
+      "Los tours premium que compres aparecerán aquí. ¡Comienza a explorar para descubrir contenido premium!",
+  },
+  cityDetailScreen: {
+    cityNotFound: "Ciudad no encontrada",
+    cities: "Ciudades",
+    tours: "Tours",
+  },
+  tourCard: {
+    free: "Gratis",
+    purchasedOn: "Comprado el {{date}}",
+  },
+  tabs: {
+    explore: "Explorar",
+    favorites: "Favoritos",
+    purchased: "Comprados",
+    profile: "Perfil",
   },
 }
 

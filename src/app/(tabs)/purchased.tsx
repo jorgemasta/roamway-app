@@ -35,11 +35,11 @@ export default function PurchasedScreen() {
         <View
           style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}
         >
-          <Text text="Purchased" weight="bold" size="xxl" />
+          <Text tx="purchasedScreen:title" weight="bold" size="xxl" />
         </View>
         <EmptyState
-          heading="No purchased tours"
-          content="Premium tours you purchase will appear here. Start exploring to discover premium content!"
+          headingTx="purchasedScreen:noPurchased"
+          contentTx="purchasedScreen:emptyState"
         />
       </Screen>
     )
@@ -48,7 +48,7 @@ export default function PurchasedScreen() {
   return (
     <Screen preset="fixed">
       <View style={[themed($header), { padding: spacing.md, borderBottomColor: colors.separator }]}>
-        <Text text="Purchased" weight="bold" size="xl" />
+        <Text tx="purchasedScreen:title" weight="bold" size="xl" />
       </View>
       <FlatList
         data={purchasedTours}

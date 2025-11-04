@@ -2,6 +2,7 @@ import { Pressable, View, type ViewStyle, type TextStyle, type ImageStyle } from
 import { useRouter } from "expo-router"
 import { Star } from "lucide-react-native"
 
+import { translate } from "@/i18n/translate"
 import { Tour } from "@/models/types"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
@@ -133,13 +134,14 @@ export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
                 style={[themed($primaryColor), !tour.premium && themed($priceDiscounted)]}
               />
               {!tour.premium && (
-                <Text text={"Free"} size="sm" weight="semiBold" style={themed($primaryColor)} />
+                <Text tx="tourCard:free" size="sm" weight="semiBold" style={themed($primaryColor)} />
               )}
             </View>
           )}
           {tour.purchasedAt && (
             <Text
-              text={`Purchased on ${new Date(tour.purchasedAt).toLocaleDateString()}`}
+              tx="tourCard:purchasedOn"
+              txOptions={{ date: new Date(tour.purchasedAt).toLocaleDateString() }}
               size="xxs"
               style={$purchasedText}
             />
