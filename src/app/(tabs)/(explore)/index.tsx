@@ -3,7 +3,6 @@ import { View, Pressable, FlatList, type ViewStyle, type TextStyle } from "react
 import { useRouter } from "expo-router"
 import { ChevronDown, ChevronUp, Globe, Search } from "lucide-react-native"
 
-import { Button } from "@/components/Button"
 import { CityCard } from "@/components/CityCard"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
@@ -108,13 +107,14 @@ export default function ExploreScreen() {
           onChangeText={setSearchQuery}
           placeholder="Search places and activities"
           containerStyle={$searchInput}
+          inputWrapperStyle={themed($searchInputWrapper)}
+          style={themed($searchInputText)}
+          RightAccessory={() => (
+            <View style={themed($searchButton)}>
+              <Search size={20} color={colors.palette.neutral100} />
+            </View>
+          )}
         />
-        <Button
-          onPress={() => {}}
-          style={[themed($searchButton), { backgroundColor: colors.primary }]}
-        >
-          <Search size={20} color={colors.palette.neutral100} />
-        </Button>
       </View>
 
       {!searchQuery && (
@@ -290,12 +290,23 @@ const $searchInput: ViewStyle = {
   flex: 1,
 }
 
-const $searchButton: ThemedStyle<ViewStyle> = () => ({
+const $searchInputWrapper: ThemedStyle<ViewStyle> = () => ({
+  borderRadius: 12,
+})
+
+const $searchInputText: ThemedStyle<TextStyle> = () => ({
+  textAlignVertical: "center",
+  marginVertical: 0,
+  height: "100%",
+})
+
+const $searchButton: ThemedStyle<ViewStyle> = (theme) => ({
   alignItems: "center",
   borderRadius: 12,
-  height: 48,
   justifyContent: "center",
-  width: 48,
+  backgroundColor: theme.colors.primary,
+  padding: 12,
+  margin: 8,
 })
 
 const $sectionHeader: ViewStyle = {

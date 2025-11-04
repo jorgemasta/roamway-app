@@ -69,10 +69,7 @@
     ],
     "expo-build-properties",
     [
-      "expo-router",
-      {
-        "appDir": "src/app"
-      }
+      "expo-router"
     ]
   ],
   "experiments": {

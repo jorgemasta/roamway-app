@@ -1,7 +1,7 @@
 import { Pressable, View, type ViewStyle, type ImageStyle, type TextStyle } from "react-native"
-import { ImageBackground } from "react-native"
 import { useRouter } from "expo-router"
 
+import { AutoImage } from "@/components/AutoImage"
 import { City } from "@/models/types"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -31,11 +31,14 @@ export function CityCard({ city }: CityCardProps) {
       ]}
     >
       {city.coverUrl ? (
-        <ImageBackground
-          source={{ uri: city.coverUrl }}
-          style={$imageBackground}
-          imageStyle={$imageStyle}
-        >
+        <View style={themed($imageContainer)}>
+          <AutoImage
+            source={{ uri: city.coverUrl }}
+            style={$image}
+            maxWidth={CITY_CARD_WIDTH}
+            maxHeight={CITY_CARD_HEIGHT}
+            resizeMode="cover"
+          />
           <View style={themed($labelContainer)}>
             <Text
               text={city.name.toUpperCase()}
@@ -44,7 +47,7 @@ export function CityCard({ city }: CityCardProps) {
               size="sm"
             />
           </View>
-        </ImageBackground>
+        </View>
       ) : (
         <View style={themed($placeholder)}>
           <Text text={city.name} weight="bold" />
@@ -65,13 +68,17 @@ const $container: ThemedStyle<ViewStyle> = (theme) => ({
   shadowRadius: 8,
 })
 
-const $imageBackground: ViewStyle = {
+const $imageContainer: ThemedStyle<ViewStyle> = (theme) => ({
   height: "100%",
   width: "100%",
-}
+  position: "relative",
+  backgroundColor: theme.colors.palette.neutral100,
+})
 
-const $imageStyle: ImageStyle = {
+const $image: ImageStyle = {
   borderRadius: 16,
+  height: "100%",
+  width: "100%",
 }
 
 const $labelContainer: ThemedStyle<ViewStyle> = (theme) => ({
