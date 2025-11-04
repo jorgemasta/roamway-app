@@ -3,8 +3,11 @@ import { Slot, SplashScreen } from "expo-router"
 import { useFonts } from "@expo-google-fonts/space-grotesk"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context"
+import TrackPlayer from "react-native-track-player"
 
 import { initI18n } from "@/i18n"
+import { audioPlayer } from "@/services/audioPlayer"
+import { setupTrackPlayer, PlaybackService } from "@/services/trackPlayer"
 import { ThemeProvider } from "@/theme/context"
 import { customFontsToLoad } from "@/theme/typography"
 import { loadDateFnsLocale } from "@/utils/formatDate"
@@ -21,14 +24,54 @@ if (__DEV__) {
 export default function Root() {
   const [fontsLoaded, fontError] = useFonts(customFontsToLoad)
   const [isI18nInitialized, setIsI18nInitialized] = useState(false)
+  const [isTrackPlayerInitialized, setIsTrackPlayerInitialized] = useState(false)
 
+  // Initialize i18n
   useEffect(() => {
     initI18n()
       .then(() => setIsI18nInitialized(true))
       .then(() => loadDateFnsLocale())
   }, [])
 
-  const loaded = fontsLoaded && isI18nInitialized
+  // Initialize TrackPlayer
+  useEffect(() => {
+    let isMounted = true
+
+    const initializeTrackPlayer = async () => {
+      try {
+        // Register playback service for background playback (if available)
+        try {
+          await TrackPlayer.registerPlaybackService(() => PlaybackService)
+        } catch (serviceError) {
+          // Service registration might not be needed or available in all environments
+          console.warn("Playback service registration skipped:", serviceError)
+        }
+
+        // Setup and initialize TrackPlayer
+        await setupTrackPlayer()
+
+        // Setup event listeners
+        audioPlayer.setupEventListeners()
+
+        if (isMounted) {
+          setIsTrackPlayerInitialized(true)
+        }
+      } catch (error) {
+        console.error("Failed to initialize TrackPlayer:", error)
+        if (isMounted) {
+          setIsTrackPlayerInitialized(true) // Still allow app to continue
+        }
+      }
+    }
+
+    initializeTrackPlayer()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const loaded = fontsLoaded && isI18nInitialized && isTrackPlayerInitialized
 
   useEffect(() => {
     if (fontError) throw fontError

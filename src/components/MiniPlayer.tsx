@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { Animated, Pressable, View, type ViewStyle, type TextStyle } from "react-native"
+import { Animated, Pressable, View, type ViewStyle, type TextStyle, ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
 import { Play, Pause } from "lucide-react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -10,7 +10,14 @@ import { useTourStore } from "@/stores/useTourStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
+import { AutoImage } from "./AutoImage"
 import { Text } from "./Text"
+
+/**
+ * Mini Player height in pixels
+ * Centralized constant for use across the app
+ */
+export const MINI_PLAYER_HEIGHT = 72
 
 /**
  * Mini Player Component
@@ -87,7 +94,7 @@ export default function MiniPlayer() {
         {/* Thumbnail/Image */}
         <View style={themed($thumbnail)}>
           {poi.imageUrl ? (
-            <View style={$thumbnailPlaceholder} />
+            <AutoImage source={{ uri: poi.imageUrl }} style={themed($thumbnail)} />
           ) : (
             <View style={themed($thumbnailIcon)} />
           )}
@@ -96,19 +103,18 @@ export default function MiniPlayer() {
         {/* Info */}
         <View style={$info}>
           <Text text={poi.title} weight="semiBold" size="md" numberOfLines={1} />
-          <Text text={tour.title} size="sm" style={$tourTitle} numberOfLines={1} />
+          <Text text={tour.title} size="xs" numberOfLines={1} />
         </View>
 
         {/* Controls */}
         <Pressable
           onPress={handleTogglePress}
-          style={themed($playButton)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           {isPlaying ? (
-            <Pause size={20} color={colors.palette.neutral100} />
+            <Pause size={24} color={colors.textDim} fill={colors.textDim} />
           ) : (
-            <Play size={20} color={colors.palette.neutral100} />
+            <Play size={24} color={colors.primary} fill={colors.primary} />
           )}
         </Pressable>
       </Pressable>
@@ -129,6 +135,7 @@ const $container: ThemedStyle<ViewStyle> = (theme) => ({
   shadowOpacity: 0.1,
   shadowRadius: 8,
   zIndex: 1000,
+  height: MINI_PLAYER_HEIGHT,
 })
 
 const $content: ViewStyle = {
@@ -138,7 +145,7 @@ const $content: ViewStyle = {
   paddingVertical: 12,
 }
 
-const $thumbnail: ThemedStyle<ViewStyle> = (theme) => ({
+const $thumbnail: ThemedStyle<ImageStyle> = (theme) => ({
   alignItems: "center",
   borderRadius: 8,
   height: 48,
@@ -147,12 +154,6 @@ const $thumbnail: ThemedStyle<ViewStyle> = (theme) => ({
   width: 48,
   backgroundColor: theme.colors.palette.neutral200,
 })
-
-const $thumbnailPlaceholder: ViewStyle = {
-  borderRadius: 4,
-  height: 24,
-  width: 24,
-}
 
 const $thumbnailIcon: ThemedStyle<ViewStyle> = (theme) => ({
   borderRadius: 4,
@@ -169,12 +170,3 @@ const $info: ViewStyle = {
 const $tourTitle: TextStyle = {
   marginTop: 2,
 }
-
-const $playButton: ThemedStyle<ViewStyle> = (theme) => ({
-  alignItems: "center",
-  borderRadius: 20,
-  height: 40,
-  justifyContent: "center",
-  width: 40,
-  backgroundColor: theme.colors.primary,
-})

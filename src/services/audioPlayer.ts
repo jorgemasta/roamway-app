@@ -1,5 +1,7 @@
 import TrackPlayer, { Track, State, Event } from "react-native-track-player"
+
 import { POI, PlaybackSpeed } from "@/models/types"
+import { setupTrackPlayer } from "@/services/trackPlayer"
 import { useAudioStore } from "@/stores/useAudioStore"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 
@@ -25,13 +27,11 @@ export class AudioPlayerService {
   /**
    * Load and play a tour from a specific POI
    */
-  static async playTour(
-    tourId: string,
-    tourTitle: string,
-    pois: POI[],
-    startPoiId?: string
-  ) {
+  static async playTour(tourId: string, tourTitle: string, pois: POI[], startPoiId?: string) {
     try {
+      // Ensure TrackPlayer is initialized
+      await setupTrackPlayer()
+
       // Convert POIs to tracks
       const tracks = pois.map((poi) => this.poiToTrack(poi, tourTitle))
 
@@ -51,9 +51,10 @@ export class AudioPlayerService {
       const audioStore = useAudioStore.getState()
       audioStore.setQueue(
         pois.map((poi) => poi.id),
-        startIndex
+        startIndex,
       )
       audioStore.setCurrentPoi(pois[startIndex].id, tourId)
+      audioStore.showMiniPlayer()
 
       // Restore playback position if exists
       const progressStore = useUserProgressStore.getState()
@@ -244,7 +245,7 @@ export class AudioPlayerService {
         progressStore.setLastPlayedPoi(
           audioStore.currentTourId,
           audioStore.currentPoiId,
-          event.position
+          event.position,
         )
       }
 
@@ -274,4 +275,3 @@ export class AudioPlayerService {
 
 // Export singleton instance
 export const audioPlayer = AudioPlayerService
-

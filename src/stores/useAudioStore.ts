@@ -1,4 +1,5 @@
 import { create } from "zustand"
+
 import { PlaybackSpeed } from "@/models/types"
 
 interface AudioStore {
@@ -21,6 +22,8 @@ interface AudioStore {
   previousTrack: () => void
   skipToQueueIndex: (index: number) => void
   toggleMiniPlayer: () => void
+  showMiniPlayer: () => void
+  hideMiniPlayer: () => void
   reset: () => void
 }
 
@@ -33,7 +36,7 @@ const initialState = {
   speed: 1.0 as PlaybackSpeed,
   queue: [],
   queueIndex: 0,
-  isMiniPlayerVisible: true,
+  isMiniPlayerVisible: false,
 }
 
 export const useAudioStore = create<AudioStore>((set) => ({
@@ -50,8 +53,7 @@ export const useAudioStore = create<AudioStore>((set) => ({
 
   setSpeed: (speed: PlaybackSpeed) => set({ speed }),
 
-  setQueue: (queue: string[], index: number) =>
-    set({ queue, queueIndex: index }),
+  setQueue: (queue: string[], index: number) => set({ queue, queueIndex: index }),
 
   nextTrack: () =>
     set((state) => {
@@ -79,9 +81,11 @@ export const useAudioStore = create<AudioStore>((set) => ({
       return state
     }),
 
-  toggleMiniPlayer: () =>
-    set((state) => ({ isMiniPlayerVisible: !state.isMiniPlayerVisible })),
+  toggleMiniPlayer: () => set((state) => ({ isMiniPlayerVisible: !state.isMiniPlayerVisible })),
+
+  showMiniPlayer: () => set({ isMiniPlayerVisible: true }),
+
+  hideMiniPlayer: () => set({ isMiniPlayerVisible: false }),
 
   reset: () => set(initialState),
 }))
-

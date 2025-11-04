@@ -3,10 +3,10 @@ import { FlatList, View, Pressable, Alert, type ViewStyle, type TextStyle } from
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { Play, Clock, CheckCircle, Circle, Lock, ChevronLeft, MapPin } from "lucide-react-native"
 
-import { translate } from "@/i18n/translate"
 import { Button } from "@/components/Button"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
+import { translate } from "@/i18n/translate"
 import { POI } from "@/models/types"
 import { audioPlayer } from "@/services/audioPlayer"
 import { useTourStore } from "@/stores/useTourStore"
@@ -251,7 +251,11 @@ export default function TourDetailScreen() {
                       size="xl"
                       style={[$statValue, themed($primaryColor)]}
                     />
-                    <Text tx="tourDetailScreen:minutes" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                    <Text
+                      tx="tourDetailScreen:minutes"
+                      size="xs"
+                      style={[$statLabel, themed($textDimColor)]}
+                    />
                   </View>
                   <View style={themed($statDivider)} />
                   <View style={$statItem}>
@@ -261,7 +265,11 @@ export default function TourDetailScreen() {
                       size="xl"
                       style={[$statValue, themed($primaryColor)]}
                     />
-                    <Text tx="tourDetailScreen:stops" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                    <Text
+                      tx="tourDetailScreen:stops"
+                      size="xs"
+                      style={[$statLabel, themed($textDimColor)]}
+                    />
                   </View>
                   <View style={themed($statDivider)} />
                   <View style={$statItem}>
@@ -271,7 +279,11 @@ export default function TourDetailScreen() {
                       size="xl"
                       style={[$statValue, themed($primaryColor)]}
                     />
-                    <Text tx="tourDetailScreen:visited" size="xs" style={[$statLabel, themed($textDimColor)]} />
+                    <Text
+                      tx="tourDetailScreen:visited"
+                      size="xs"
+                      style={[$statLabel, themed($textDimColor)]}
+                    />
                   </View>
                 </View>
 
@@ -309,7 +321,12 @@ export default function TourDetailScreen() {
 
               {/* POIs Section Title */}
               <View style={[$poisSection, { paddingTop: spacing.lg }]}>
-                <Text tx="tourDetailScreen:pointsOfInterest" weight="semiBold" size="md" style={$sectionTitle} />
+                <Text
+                  tx="tourDetailScreen:pointsOfInterest"
+                  weight="semiBold"
+                  size="md"
+                  style={$sectionTitle}
+                />
               </View>
             </View>
           }
