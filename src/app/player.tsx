@@ -131,14 +131,9 @@ export default function PlayerScreen() {
             weight="medium"
             size="lg"
             numberOfLines={3}
-            style={[themed($title), { marginTop: spacing.md }]}
+            style={themed($title)}
           />
-          <Text
-            text={tour.title}
-            size="sm"
-            numberOfLines={1}
-            style={[themed($tourTitle), { marginTop: spacing.xs }]}
-          />
+          <Text text={tour.title} size="sm" numberOfLines={1} style={themed($tourTitle)} />
         </View>
 
         {/* Progress Bar */}
