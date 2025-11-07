@@ -272,48 +272,27 @@ export function TourDetailScreen() {
                 <StarRating
                   rating={tour.rating}
                   reviewCount={tour.reviewCount}
-                  style={[$starRating, { marginTop: spacing.sm }]}
+                  style={{ marginTop: spacing.sm }}
                 />
               </View>
 
-              <View>
-                <View style={[$tourStats, { marginTop: spacing.md, marginBottom: spacing.md }]}>
+              <View style={themed($tourStats)}>
+                <StatRow
+                  icon={<Clock size={20} color={colors.textDim} />}
+                  text={`${tour.durationMin} ${translate("tourDetailScreen:minutes")}`}
+                />
+
+                <StatRow
+                  icon={<Navigation size={20} color={colors.textDim} />}
+                  text={`${totalPois} ${translate("tourDetailScreen:stops")}`}
+                />
+
+                {startLocation && (
                   <StatRow
-                    icon={<Clock size={20} color={colors.textDim} />}
-                    text={`${tour.durationMin} ${translate("tourDetailScreen:minutes")}`}
+                    icon={<MapPin size={20} color={colors.textDim} />}
+                    text={startLocation}
+                    numberOfLines={2}
                   />
-
-                  <StatRow
-                    icon={<Navigation size={20} color={colors.textDim} />}
-                    text={`${totalPois} ${translate("tourDetailScreen:stops")}`}
-                  />
-
-                  {startLocation && (
-                    <StatRow
-                      icon={<MapPin size={20} color={colors.textDim} />}
-                      text={startLocation}
-                      numberOfLines={2}
-                    />
-                  )}
-                </View>
-
-                {progress > 0 && (
-                  <View style={$progressBarContainer}>
-                    <View style={themed($progressBar)}>
-                      <View
-                        style={[
-                          $progressFill,
-                          { width: `${progress}%`, backgroundColor: colors.primary },
-                        ]}
-                      />
-                    </View>
-                    <Text
-                      text={`${Math.round(progress)}%`}
-                      size="sm"
-                      weight="semiBold"
-                      style={[$progressText, themed($primaryColor)]}
-                    />
-                  </View>
                 )}
               </View>
 
@@ -347,19 +326,26 @@ export function TourDetailScreen() {
           >
             <View style={themed($floatingButtonContent)}>
               <View style={$floatingButtonInfo}>
-                <Text
-                  text={tour.price ? `${tour.price.toFixed(2)} EUR` : translate("tourCard:free")}
-                  weight="bold"
-                  size="lg"
-                  style={themed($floatingButtonPrice)}
-                />
-                {tour.premium && (
+                <View style={$priceContainer}>
                   <Text
-                    tx="favoritesScreen:premium"
-                    size="xs"
-                    style={themed($floatingButtonLabel)}
+                    text={`${tour.price?.toFixed(2) ?? "0.00"} EUR`}
+                    weight={tour.premium ? "bold" : "medium"}
+                    size={tour.premium ? "lg" : "sm"}
+                    style={[
+                      themed($floatingButtonPrice),
+                      !tour.premium && themed($floatingButtonPriceDiscounted),
+                    ]}
                   />
-                )}
+                  {!tour.premium && (
+                    <Text
+                      tx="tourCard:free"
+                      size="lg"
+                      weight="bold"
+                      style={themed($floatingButtonPrice)}
+                    />
+                  )}
+                </View>
+                <StarRating rating={tour.rating} reviewCount={tour.reviewCount} />
               </View>
               <Button
                 tx="tourDetailScreen:buyNow"
@@ -403,48 +389,14 @@ const $tourSummary: TextStyle = {
   textAlign: "center",
 }
 
-const $tourStats: ViewStyle = {
-  gap: 12,
-}
-
-const $progressBarContainer: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  marginBottom: 16,
-}
-
-const $progressBar: ThemedStyle<ViewStyle> = (theme) => ({
-  borderRadius: 4,
-  flex: 1,
-  height: 8,
-  overflow: "hidden",
-  backgroundColor: theme.colors.palette.neutral200,
+const $tourStats: ThemedStyle<ViewStyle> = (theme) => ({
+  gap: theme.spacing.md,
+  borderBottomWidth: 1,
+  borderBottomColor: theme.colors.separator,
+  marginTop: theme.spacing.md,
+  marginBottom: theme.spacing.md,
+  paddingBottom: theme.spacing.md,
 })
-
-const $progressFill: ViewStyle = {
-  borderRadius: 4,
-  height: "100%",
-}
-
-const $progressText: TextStyle = {
-  marginLeft: 12,
-  minWidth: 40,
-}
-
-const $playButton: ThemedStyle<ViewStyle> = (theme) => ({
-  alignItems: "center",
-  borderRadius: 12,
-  flexDirection: "row",
-  justifyContent: "center",
-  padding: 16,
-  backgroundColor: theme.colors.primary,
-})
-
-const $playButtonText: TextStyle = {
-  fontSize: 18,
-  fontWeight: "600",
-  marginLeft: 8,
-}
 
 const $poisSection: ViewStyle = {}
 
@@ -480,13 +432,19 @@ const $floatingButtonInfo: ViewStyle = {
   flex: 1,
 }
 
+const $priceContainer: ViewStyle = {
+  alignItems: "baseline",
+  flexDirection: "row",
+  gap: 4,
+}
+
 const $floatingButtonPrice: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.text,
+  color: theme.colors.textDim,
 })
 
-const $floatingButtonLabel: ThemedStyle<TextStyle> = (theme) => ({
+const $floatingButtonPriceDiscounted: ThemedStyle<TextStyle> = (theme) => ({
+  textDecorationLine: "line-through",
   color: theme.colors.textDim,
-  marginTop: 2,
 })
 
 const $floatingButton: ThemedStyle<ViewStyle> = (theme) => ({
