@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from "react"
-import { Image, ImageProps, ImageURISource, Platform, PixelRatio } from "react-native"
+import { Image as RNImage, Platform, PixelRatio } from "react-native"
+import { Image, ImageProps, ImageSource } from "expo-image"
 
 export interface AutoImageProps extends ImageProps {
   /**
@@ -10,9 +11,6 @@ export interface AutoImageProps extends ImageProps {
    * How tall should the image be?
    */
   maxHeight?: number
-  headers?: {
-    [key: string]: string
-  }
 }
 
 /**
@@ -42,9 +40,9 @@ export function useAutoImage(
     if (!remoteUri) return
 
     if (!headers) {
-      Image.getSize(remoteUri, (w, h) => setRemoteImageDimensions([w, h]))
+      RNImage.getSize(remoteUri, (w, h) => setRemoteImageDimensions([w, h]))
     } else {
-      Image.getSizeWithHeaders(remoteUri, headers, (w, h) => setRemoteImageDimensions([w, h]))
+      RNImage.getSizeWithHeaders(remoteUri, headers, (w, h) => setRemoteImageDimensions([w, h]))
     }
   }, [remoteUri, headers])
 
@@ -72,18 +70,30 @@ export function useAutoImage(
  * @returns {JSX.Element} The rendered `AutoImage` component.
  */
 export function AutoImage(props: AutoImageProps) {
-  const { maxWidth, maxHeight, ...ImageProps } = props
-  const source = props.source as ImageURISource
-  const headers = source?.headers
+  const { maxWidth, maxHeight, source, ...ImageProps } = props
+
+  // Extract URI from expo-image source format for dimension calculation
+  const sourceUri =
+    typeof source === "string"
+      ? source
+      : typeof source === "number"
+        ? undefined
+        : (source as ImageSource)?.uri
+
+  // Extract headers from source if present
+  const headers =
+    typeof source === "object" && source !== null && "headers" in source
+      ? (source as ImageSource).headers
+      : undefined
 
   const [width, height] = useAutoImage(
     Platform.select({
-      web: (source?.uri as string) ?? (source as string),
-      default: source?.uri as string,
-    }),
+      web: sourceUri ?? (typeof source === "string" ? source : undefined),
+      default: sourceUri,
+    }) ?? "",
     headers,
     [maxWidth, maxHeight],
   )
 
-  return <Image {...ImageProps} style={[{ width, height }, props.style]} />
+  return <Image {...ImageProps} source={source} style={[{ width, height }, props.style]} />
 }
