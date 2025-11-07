@@ -13,7 +13,7 @@ interface EmptyStateProps {
   /**
    * An optional prop that specifies the text/image set to use for the empty state.
    */
-  preset?: "generic"
+  preset?: "generic" | "noButton"
   /**
    * Style override for the container.
    */
@@ -130,6 +130,12 @@ export function EmptyState(props: EmptyStateProps) {
       content: translate("emptyStateComponent:generic.content"),
       button: translate("emptyStateComponent:generic.button"),
     } as EmptyStatePresetItem,
+    noButton: {
+      imageSource: sadFace,
+      heading: translate("emptyStateComponent:generic.heading"),
+      content: translate("emptyStateComponent:generic.content"),
+      button: undefined,
+    } as EmptyStatePresetItem,
   } as const
 
   const preset = EmptyStatePresets[props.preset ?? "generic"]
@@ -241,6 +247,7 @@ const $image: ImageStyle = { alignSelf: "center" }
 const $heading: ThemedStyle<TextStyle> = ({ spacing }) => ({
   textAlign: "center",
   paddingHorizontal: spacing.lg,
+  paddingTop: spacing.lg,
 })
 const $content: ThemedStyle<TextStyle> = ({ spacing }) => ({
   textAlign: "center",

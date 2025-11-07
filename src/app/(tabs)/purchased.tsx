@@ -1,6 +1,4 @@
-import { FlatList, View, Pressable, type ViewStyle, type TextStyle } from "react-native"
-import { useRouter } from "expo-router"
-import { ShoppingBag, MapPin, Clock, Lock } from "lucide-react-native"
+import { FlatList, View, type ViewStyle, type TextStyle } from "react-native"
 
 import { EmptyState } from "@/components/EmptyState"
 import { Screen } from "@/components/Screen"
@@ -15,14 +13,12 @@ import type { ThemedStyle } from "@/theme/types"
  * Purchased Screen - Shows user's purchased/premium tours
  */
 export default function PurchasedScreen() {
-  const router = useRouter()
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
-  const { tours, getCityById } = useTourStore()
+  const { tours } = useTourStore()
 
   // Filter only premium tours (these are the paid tours)
   // TODO: This should be replaced with actual purchased tours from user store
-  // For now, showing all premium tours as an example
   const purchasedTours = tours.filter((tour) => tour.purchased)
 
   const renderTourItem = ({ item }: { item: Tour }) => {
@@ -38,8 +34,10 @@ export default function PurchasedScreen() {
           <Text tx="purchasedScreen:title" weight="bold" size="xxl" />
         </View>
         <EmptyState
-          headingTx="purchasedScreen:noPurchased"
-          contentTx="purchasedScreen:emptyState"
+          headingTx="favoritesScreen:noFavorites"
+          contentTx="favoritesScreen:emptyState"
+          style={themed($emptyState)}
+          preset="noButton"
         />
       </Screen>
     )
@@ -69,75 +67,7 @@ const $listContent: ViewStyle = {
   paddingBottom: 20,
 }
 
-const $tourCard: ThemedStyle<ViewStyle> = (theme) => ({
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "space-between",
-  padding: 16,
-  borderRadius: 16,
-  marginBottom: 12,
-  backgroundColor: theme.colors.palette.neutral100,
-  shadowColor: theme.colors.palette.neutral800,
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.05,
-  shadowRadius: 4,
-  elevation: 2,
-})
-
-const $tourInfo: ViewStyle = {
-  flex: 1,
-}
-
-const $tourHeader: ViewStyle = {
-  marginBottom: 8,
-}
-
-const $tourTitle: TextStyle = {
-  marginBottom: 4,
-}
-
-const $cityBadge: ViewStyle = {
-  flexDirection: "row",
-  alignItems: "center",
-  marginTop: 4,
-}
-
-const $cityName: TextStyle = {
-  marginLeft: 4,
-}
-
-const $tourMeta: ViewStyle = {
-  flexDirection: "row",
-  alignItems: "center",
-}
-
-const $metaItem: ViewStyle = {
-  flexDirection: "row",
-  alignItems: "center",
-  marginRight: 16,
-}
-
-const $metaText: TextStyle = {
-  marginLeft: 4,
-}
-
-const $premiumBadge: ThemedStyle<ViewStyle> = (theme) => ({
-  flexDirection: "row",
-  alignItems: "center",
-  paddingHorizontal: 8,
-  paddingVertical: 4,
-  borderRadius: 6,
-  backgroundColor: theme.colors.palette.primary50,
-})
-
-const $premiumText: TextStyle = {
-  marginLeft: 4,
-}
-
-const $primaryColor: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.primary,
-})
-
-const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.textDim,
+const $emptyState: ThemedStyle<ViewStyle> = (theme) => ({
+  paddingHorizontal: theme.spacing.md,
+  paddingTop: theme.spacing.xxl,
 })
