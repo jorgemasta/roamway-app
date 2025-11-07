@@ -1,6 +1,5 @@
 import { Pressable, View, type ViewStyle, type TextStyle, type ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
-import { Star } from "lucide-react-native"
 
 import { Tour } from "@/models/types"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
@@ -10,10 +9,10 @@ import { useTourBasePath, type BasePathTabs } from "@/utils/useTourBasePath"
 
 import { AutoImage } from "./AutoImage"
 import { PressableHeart } from "./PressableHeart"
+import { StarRating } from "./StarRating"
 import { Text } from "./Text"
 
 const TOUR_CARD_WIDTH = 240
-const TOTAL_STARS = 5
 
 type TourCardVariant = "horizontal" | "vertical"
 
@@ -30,69 +29,6 @@ const formatDuration = (minutes: number): string => {
     return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
   }
   return `${mins} minutes`
-}
-
-const formatReviewCount = (count?: number): string => {
-  if (!count) return ""
-  if (count >= 1000) {
-    return `${(count / 1000).toFixed(1)}K`
-  }
-  return count.toString()
-}
-
-interface StarRatingProps {
-  rating: number
-  reviewCount?: number
-  style?: ViewStyle
-}
-
-const StarRating = ({ rating, reviewCount, style }: StarRatingProps) => {
-  const { theme, themed } = useAppTheme()
-  const { colors } = theme
-  const fullStars = Math.floor(rating)
-  const hasPartialStar = rating % 1 !== 0
-  const partialStarFill = rating % 1
-  const secondaryColor = colors.palette.secondary800
-
-  return (
-    <View style={[style, $starRatingContainer]}>
-      <View style={$starsContainer}>
-        {Array.from({ length: TOTAL_STARS }, (_, index) => {
-          const starIndex = index + 1
-          const isFull = starIndex <= fullStars
-          const isPartial = starIndex === fullStars + 1 && hasPartialStar
-
-          return (
-            <View key={starIndex} style={$starWrapper}>
-              <Star size={14} color={secondaryColor} fill="none" strokeWidth={1.5} />
-              {isFull && (
-                <View style={$absoluteFill}>
-                  <Star size={14} color={secondaryColor} fill={secondaryColor} strokeWidth={0} />
-                </View>
-              )}
-              {isPartial && (
-                <View
-                  style={[
-                    $absoluteFill,
-                    $partialStarOverflow,
-                    {
-                      width: `${partialStarFill * 100}%`,
-                    },
-                  ]}
-                >
-                  <Star size={14} color={secondaryColor} fill={secondaryColor} strokeWidth={0} />
-                </View>
-              )}
-            </View>
-          )
-        })}
-        <Text text={rating.toFixed(1)} size="xs" style={$ratingText} />
-      </View>
-      {reviewCount !== undefined && reviewCount > 0 && (
-        <Text text={`(${formatReviewCount(reviewCount)})`} size="xs" style={themed($reviewCount)} />
-      )}
-    </View>
-  )
 }
 
 export function TourCard({
@@ -267,44 +203,6 @@ const $content: ViewStyle = {
 const $starRating: ViewStyle = {
   marginTop: 8,
 }
-
-const $starRatingContainer: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  gap: 6,
-}
-
-const $starsContainer: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  gap: 2,
-}
-
-const $starWrapper: ViewStyle = {
-  height: 14,
-  position: "relative",
-  width: 14,
-}
-
-const $absoluteFill: ViewStyle = {
-  position: "absolute",
-  top: 0,
-  left: 0,
-  bottom: 0,
-  right: 0,
-}
-
-const $partialStarOverflow: ViewStyle = {
-  overflow: "hidden",
-}
-
-const $ratingText: TextStyle = {
-  marginLeft: 4,
-}
-
-const $reviewCount: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.textDim,
-})
 
 const $durationText: TextStyle = {
   marginLeft: 2,

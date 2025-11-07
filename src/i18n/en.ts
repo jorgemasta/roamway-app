@@ -83,6 +83,7 @@ const en = {
     stops: "stops",
     visited: "visited",
     playTour: "Play Tour",
+    buyNow: "Buy Now",
     pointsOfInterest: "Points of Interest",
     back: "Back",
     alerts: {

@@ -86,6 +86,7 @@ const it: Translations = {
     stops: "stops",
     visited: "visited",
     playTour: "Play Tour",
+    buyNow: "Buy now",
     pointsOfInterest: "Points of Interest",
     back: "Back",
     alerts: {

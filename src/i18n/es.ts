@@ -86,6 +86,7 @@ const es: Translations = {
     stops: "paradas",
     visited: "visitado",
     playTour: "Reproducir Tour",
+    buyNow: "Comprar",
     pointsOfInterest: "Puntos de Interés",
     back: "Volver",
     alerts: {
