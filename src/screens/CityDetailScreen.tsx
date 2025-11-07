@@ -45,6 +45,12 @@ export function CityDetailScreen() {
           title: city.name,
           headerBackTitle: translate("cityDetailScreen:cities"),
           headerBackButtonDisplayMode: "minimal",
+          headerStyle: {
+            backgroundColor: colors.background,
+          },
+          headerTitleStyle: {
+            color: colors.text,
+          },
         }}
       />
 

@@ -209,6 +209,12 @@ export function TourDetailScreen() {
           title: tour.title,
           headerBackTitle: translate("tourDetailScreen:back"),
           headerBackButtonDisplayMode: "minimal",
+          headerStyle: {
+            backgroundColor: colors.background,
+          },
+          headerTitleStyle: {
+            color: colors.text,
+          },
         }}
       />
 
@@ -513,4 +519,3 @@ const $primaryTextColor: ThemedStyle<TextStyle> = (theme) => ({
 const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
 })
-
