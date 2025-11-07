@@ -62,30 +62,15 @@ export function CityDetailScreen() {
           contentContainerStyle={[$listContent, { paddingHorizontal: spacing.md }]}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
-            <View>
-              <View
-                style={[
-                  themed($cityHeader),
-                  { paddingVertical: spacing.lg, borderBottomColor: colors.separator },
-                ]}
-              >
-                <Text text={city.name} weight="bold" size="xxl" />
-                {city.description && (
-                  <Text
-                    text={city.description}
-                    size="sm"
-                    style={[$cityDescription, themed($textDimColor), { marginTop: spacing.sm }]}
-                  />
-                )}
-              </View>
-              <View style={[$toursSection, { paddingTop: spacing.lg }]}>
-                <Text
-                  text={`${translate("cityDetailScreen:tours")} (${tours.length})`}
-                  weight="semiBold"
-                  size="md"
-                  style={[$sectionTitle, { marginBottom: spacing.md }]}
-                />
-              </View>
+            <View style={[$toursSection, { paddingTop: spacing.md }]}>
+              <Text
+                text={translate("cityDetailScreen:tours", {
+                  count: tours.length,
+                  cityName: city.name,
+                })}
+                size="xs"
+                style={themed($sectionTitle)}
+              />
             </View>
           }
         />
@@ -104,12 +89,11 @@ const $cityDescription: TextStyle = {
 
 const $toursSection: ViewStyle = {}
 
-const $sectionTitle: TextStyle = {}
+const $sectionTitle: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.textDim,
+  marginBottom: theme.spacing.sm,
+})
 
 const $listContent: ViewStyle = {
   paddingBottom: 20,
 }
-
-const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.textDim,
-})

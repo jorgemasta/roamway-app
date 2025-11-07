@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 import { Animated, Pressable, View, type ViewStyle, ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { useActiveTrack } from "react-native-track-player"
+import { useActiveTrack, useProgress } from "react-native-track-player"
 
 import { audioPlayer } from "@/services/audioPlayer"
 import { useTourStore } from "@/stores/useTourStore"
@@ -31,6 +31,7 @@ export default function MiniPlayer() {
 
   // Use TrackPlayer hooks for playback state (best practice per docs)
   const activeTrack = useActiveTrack()
+  const { position, duration } = useProgress()
 
   // Get current POI ID from active track (track IDs match POI IDs)
   const currentPoiId = activeTrack?.id as string | undefined
@@ -80,6 +81,9 @@ export default function MiniPlayer() {
   const tabBarHeight = 60 + Math.max(insets.bottom, 8)
   const miniPlayerBottom = tabBarHeight
 
+  // Calculate progress percentage
+  const progressPercentage = duration > 0 ? (position / duration) * 100 : 0
+
   return (
     <Animated.View
       style={[
@@ -90,6 +94,13 @@ export default function MiniPlayer() {
         },
       ]}
     >
+      {/* Progress Bar */}
+      {duration > 0 && duration !== Infinity && (
+        <View style={themed($progressBarContainer)}>
+          <View style={[themed($progressBarFill), { width: `${progressPercentage}%` }]} />
+        </View>
+      )}
+
       <Pressable onPress={handlePress} style={$content}>
         {/* Thumbnail/Image */}
         <View style={themed($thumbnail)}>
@@ -168,3 +179,18 @@ const $iconContainer: ViewStyle = {
   width: 24,
   height: 24,
 }
+
+const $progressBarContainer: ThemedStyle<ViewStyle> = (theme) => ({
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  right: 0,
+  height: 2,
+  backgroundColor: theme.colors.separator,
+  zIndex: 1,
+})
+
+const $progressBarFill: ThemedStyle<ViewStyle> = (theme) => ({
+  height: "100%",
+  backgroundColor: theme.colors.primary,
+})

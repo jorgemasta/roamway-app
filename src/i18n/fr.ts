@@ -104,12 +104,13 @@ const fr: Translations = {
   purchasedScreen: {
     title: "Purchased",
     noPurchased: "No purchased tours",
-    emptyState: "Premium tours you purchase will appear here. Start exploring to discover premium content!",
+    emptyState:
+      "Premium tours you purchase will appear here. Start exploring to discover premium content!",
   },
   cityDetailScreen: {
     cityNotFound: "City not found",
     cities: "Cities",
-    tours: "Tours",
+    tours: "{{count}} tours available in {{cityName}}",
   },
   tourCard: {
     free: "Free",

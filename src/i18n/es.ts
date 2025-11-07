@@ -110,7 +110,7 @@ const es: Translations = {
   cityDetailScreen: {
     cityNotFound: "Ciudad no encontrada",
     cities: "Ciudades",
-    tours: "Tours",
+    tours: "{{count}} tours disponibles en {{cityName}}",
   },
   tourCard: {
     free: "Gratis",

@@ -28,7 +28,8 @@ const de: Translations = {
   emptyStateComponent: {
     generic: {
       heading: "So leer... so traurig",
-      content: "Noch keine Daten gefunden. Versuchen Sie, auf die Schaltfläche zu klicken, um die App zu aktualisieren oder neu zu laden.",
+      content:
+        "Noch keine Daten gefunden. Versuchen Sie, auf die Schaltfläche zu klicken, um die App zu aktualisieren oder neu zu laden.",
       button: "Lassen Sie uns das noch einmal versuchen",
     },
   },
@@ -109,7 +110,7 @@ const de: Translations = {
   cityDetailScreen: {
     cityNotFound: "City not found",
     cities: "Cities",
-    tours: "Tours",
+    tours: "{{count}} tours available in {{cityName}}",
   },
   tourCard: {
     free: "Free",
@@ -124,4 +125,3 @@ const de: Translations = {
 }
 
 export default de
-

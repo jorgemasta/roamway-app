@@ -107,7 +107,7 @@ const en = {
   cityDetailScreen: {
     cityNotFound: "City not found",
     cities: "Cities",
-    tours: "Tours",
+    tours: "{{count}} tours available in {{cityName}}",
   },
   tourCard: {
     free: "Free",
