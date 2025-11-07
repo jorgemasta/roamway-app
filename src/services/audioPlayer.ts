@@ -4,11 +4,18 @@ import { POI } from "@/models/types"
 import { setupTrackPlayer } from "@/services/trackPlayer"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 
+// Constants
+const PROGRESS_SAVE_INTERVAL_SEC = 5
+const RESTART_THRESHOLD_SEC = 3
+const VISITED_THRESHOLD = 0.9
+
 /**
  * Audio Player Service
  * High-level wrapper around TrackPlayer with app-specific logic
  */
 export class AudioPlayerService {
+  private static lastSavedPositions = new Map<string, number>()
+
   /**
    * Convert POI to TrackPlayer Track format
    */
@@ -28,36 +35,32 @@ export class AudioPlayerService {
    */
   static async playTour(tourId: string, tourTitle: string, pois: POI[], startPoiId?: string) {
     try {
-      // Ensure TrackPlayer is initialized
       await setupTrackPlayer()
 
-      // Convert POIs to tracks
       const tracks = pois.map((poi) => this.poiToTrack(poi, tourTitle))
-
-      // Find start index
       const startIndex = startPoiId ? pois.findIndex((poi) => poi.id === startPoiId) : 0
 
-      // Reset and load queue
+      if (startIndex === -1) {
+        throw new Error(`Start POI ${startPoiId} not found in tour`)
+      }
+
       await TrackPlayer.reset()
       await TrackPlayer.add(tracks)
 
-      // Skip to start position if not first track
       if (startIndex > 0) {
         await TrackPlayer.skip(startIndex)
       }
 
-      // No store updates needed - TrackPlayer hooks handle everything
-
       // Restore playback position if exists
       const progressStore = useUserProgressStore.getState()
       const tourProgress = progressStore.getTourProgress(tourId)
-      const lastPosition = tourProgress?.lastPositionSecByPoi?.[pois[startIndex].id]
+      const startPoi = pois[startIndex]
+      const lastPosition = tourProgress?.lastPositionSecByPoi?.[startPoi.id]
 
       if (lastPosition && lastPosition > 0) {
         await TrackPlayer.seekTo(lastPosition)
       }
 
-      // Start playback
       await TrackPlayer.play()
     } catch (error) {
       console.error("Failed to play tour:", error)
@@ -70,7 +73,6 @@ export class AudioPlayerService {
    */
   static async togglePlayback() {
     const state = await TrackPlayer.getState()
-
     if (state === State.Playing) {
       await TrackPlayer.pause()
     } else {
@@ -98,9 +100,7 @@ export class AudioPlayerService {
   static async skipToNext() {
     try {
       await TrackPlayer.skipToNext()
-
-      // Auto-play next track
-      const settings = useUserProgressStore.getState().settings
+      const { settings } = useUserProgressStore.getState()
       if (settings.autoAdvanceToNext) {
         await TrackPlayer.play()
       }
@@ -111,13 +111,12 @@ export class AudioPlayerService {
 
   /**
    * Skip to previous track
+   * If more than RESTART_THRESHOLD_SEC seconds into track, restarts current track
    */
   static async skipToPrevious() {
     try {
       const position = await TrackPlayer.getPosition()
-
-      // If more than 3 seconds into track, restart current track
-      if (position > 3) {
+      if (position > RESTART_THRESHOLD_SEC) {
         await TrackPlayer.seekTo(0)
       } else {
         await TrackPlayer.skipToPrevious()
@@ -141,8 +140,8 @@ export class AudioPlayerService {
     try {
       await TrackPlayer.skip(index)
       await TrackPlayer.play()
-    } catch (_error) {
-      console.error("Failed to skip to index:", _error)
+    } catch (error) {
+      console.error("Failed to skip to index:", error)
     }
   }
 
@@ -176,48 +175,51 @@ export class AudioPlayerService {
   }
 
   /**
-   * Setup event listeners for business logic
-   * Call this once in the app root
-   * Note: Playback state (isPlaying, position, duration) is now handled by TrackPlayer hooks
+   * Handle progress updates - saves position and marks POIs as visited
    */
-  static setupEventListeners() {
-    // Track changed - TrackPlayer manages queue internally, no need to sync
+  private static handleProgressUpdate(event: { position: number; duration: number }) {
+    const progressStore = useUserProgressStore.getState()
 
-    // Progress update - business logic only (saving progress, marking visited)
-    TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, async (event) => {
-      const activeTrack = await TrackPlayer.getActiveTrack()
-
-      if (!activeTrack) {
+    TrackPlayer.getActiveTrack().then((activeTrack) => {
+      if (!activeTrack?.id || !activeTrack.artist) {
         return
       }
 
-      const currentPoiId = activeTrack.id as string
-      const currentTourId = (activeTrack.artist || "") as string // tourId is stored in artist field
+      const currentPoiId = String(activeTrack.id)
+      const currentTourId = String(activeTrack.artist) // tourId is stored in artist field
+      const poiKey = `${currentTourId}:${currentPoiId}`
+      const lastSaved = this.lastSavedPositions.get(poiKey) ?? 0
 
-      if (!currentTourId) {
-        return
-      }
-
-      // Save position to progress store every 5 seconds
-      if (Math.floor(event.position) % 5 === 0) {
-        const progressStore = useUserProgressStore.getState()
+      // Save position every PROGRESS_SAVE_INTERVAL_SEC seconds
+      const shouldSave = Math.floor(event.position) - lastSaved >= PROGRESS_SAVE_INTERVAL_SEC
+      if (shouldSave) {
         progressStore.setLastPlayedPoi(currentTourId, currentPoiId, event.position)
+        this.lastSavedPositions.set(poiKey, Math.floor(event.position))
       }
 
-      // Auto-mark as visited when 90% complete
-      if (event.duration > 0 && event.position / event.duration >= 0.9) {
-        const progressStore = useUserProgressStore.getState()
+      // Auto-mark as visited when VISITED_THRESHOLD complete
+      if (event.duration > 0 && event.position / event.duration >= VISITED_THRESHOLD) {
         if (!progressStore.isPoiVisited(currentTourId, currentPoiId)) {
           progressStore.markPoiVisited(currentTourId, currentPoiId, true)
         }
       }
     })
+  }
 
-    // Track ended - auto advance to next
+  /**
+   * Setup event listeners for business logic
+   * Call this once in the app root
+   * Note: Playback state (isPlaying, position, duration) is now handled by TrackPlayer hooks
+   */
+  static setupEventListeners() {
+    TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, (event) => {
+      this.handleProgressUpdate(event)
+    })
+
     TrackPlayer.addEventListener(Event.PlaybackQueueEnded, async (event) => {
-      const settings = useUserProgressStore.getState().settings
+      const { settings } = useUserProgressStore.getState()
       if (settings.autoAdvanceToNext && event.position > 0) {
-        AudioPlayerService.skipToNext()
+        this.skipToNext()
       }
     })
   }
