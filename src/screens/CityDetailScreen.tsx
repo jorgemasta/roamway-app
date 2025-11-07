@@ -1,6 +1,5 @@
-import { FlatList, View, Pressable, type ViewStyle, type TextStyle } from "react-native"
-import { Stack, useLocalSearchParams, useRouter } from "expo-router"
-import { ChevronLeft } from "lucide-react-native"
+import { FlatList, View, type ViewStyle, type TextStyle } from "react-native"
+import { Stack, useLocalSearchParams } from "expo-router"
 
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
@@ -12,11 +11,11 @@ import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
 /**
- * City Detail Screen - Shows tours for a selected city
+ * Shared City Detail Screen Component - Shows tours for a selected city
+ * Automatically detects context (explore or purchased) from route segments
  */
-export default function CityDetailScreen() {
+export function CityDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const router = useRouter()
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
 

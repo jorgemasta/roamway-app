@@ -194,7 +194,7 @@ export default function ExploreScreen() {
               {filteredCities.map((city) => (
                 <Pressable
                   key={city.id}
-                  onPress={() => router.push(`/(tabs)/(explore)/city/${city.id}`)}
+                  onPress={() => router.push(`/(tabs)/explore/city/${city.id}`)}
                   style={themed($searchItem)}
                 >
                   <Text text={city.name} size="md" />
@@ -213,7 +213,7 @@ export default function ExploreScreen() {
               {filteredTours.map((tour) => (
                 <Pressable
                   key={tour.id}
-                  onPress={() => router.push(`/(tabs)/(explore)/tour/${tour.id}`)}
+                  onPress={() => router.push(`/(tabs)/explore/tour/${tour.id}`)}
                   style={themed($searchItem)}
                 >
                   <Text text={tour.title} size="md" />

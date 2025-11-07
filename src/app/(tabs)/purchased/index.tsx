@@ -1,4 +1,4 @@
-import { FlatList, View, type ViewStyle, type TextStyle } from "react-native"
+import { FlatList, View, type ViewStyle } from "react-native"
 
 import { EmptyState } from "@/components/EmptyState"
 import { Screen } from "@/components/Screen"

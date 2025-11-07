@@ -21,7 +21,7 @@ export function CityCard({ city }: CityCardProps) {
 
   return (
     <Pressable
-      onPress={() => router.push(`/(tabs)/(explore)/city/${city.id}`)}
+      onPress={() => router.push(`/(tabs)/explore/city/${city.id}`)}
       style={[
         themed($container),
         {

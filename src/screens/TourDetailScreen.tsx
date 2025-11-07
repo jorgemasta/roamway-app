@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { FlatList, View, Pressable, Alert, type ViewStyle, type TextStyle } from "react-native"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
-import { Play, Clock, CheckCircle, Circle, Lock, ChevronLeft, MapPin } from "lucide-react-native"
+import { Play, Clock, CheckCircle, Circle, Lock, MapPin } from "lucide-react-native"
 
 import { Button } from "@/components/Button"
 import { Screen } from "@/components/Screen"
@@ -16,9 +16,10 @@ import type { ThemedStyle } from "@/theme/types"
 import { openDirections } from "@/utils/mapLinking"
 
 /**
- * Tour Detail Screen - Shows POIs for a selected tour
+ * Shared Tour Detail Screen Component - Shows POIs for a selected tour
+ * Can be used in both explore and purchased contexts
  */
-export default function TourDetailScreen() {
+export function TourDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const { theme, themed } = useAppTheme()
@@ -512,3 +513,4 @@ const $primaryTextColor: ThemedStyle<TextStyle> = (theme) => ({
 const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
 })
+

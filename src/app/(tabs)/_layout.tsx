@@ -1,5 +1,5 @@
 import { View, ViewStyle } from "react-native"
-import { Tabs, useSegments } from "expo-router"
+import { Tabs } from "expo-router"
 import { Compass, Heart, ShoppingBag, User } from "lucide-react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -10,15 +10,10 @@ import { useMiniPlayerOffset } from "@/utils/useMiniPlayerOffset"
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets()
-  const segments = useSegments()
+
   const { theme } = useAppTheme()
   const { colors } = theme
   const miniPlayerOffset = useMiniPlayerOffset()
-
-  // Check if we're in the explore stack (city or tour screens)
-  const isInExploreStack = segments.some(
-    (segment) => segment === "city" || segment === "tour" || segment === "(explore)",
-  )
 
   return (
     <View style={$container}>
@@ -40,13 +35,10 @@ export default function TabLayout() {
         }}
       >
         <Tabs.Screen
-          name="(explore)"
+          name="explore"
           options={{
             title: translate("tabs:explore"),
-            href: "/(tabs)/(explore)",
-            tabBarIcon: ({ color, size, focused }) => (
-              <Compass color={focused || isInExploreStack ? colors.primary : color} size={size} />
-            ),
+            tabBarIcon: ({ color, size }) => <Compass color={color} size={size} />,
           }}
         />
         <Tabs.Screen

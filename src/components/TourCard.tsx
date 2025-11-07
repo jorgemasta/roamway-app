@@ -2,11 +2,11 @@ import { Pressable, View, type ViewStyle, type TextStyle, type ImageStyle } from
 import { useRouter } from "expo-router"
 import { Star } from "lucide-react-native"
 
-import { translate } from "@/i18n/translate"
 import { Tour } from "@/models/types"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
+import { useTourBasePath, type BasePathTabs } from "@/utils/useTourBasePath"
 
 import { AutoImage } from "./AutoImage"
 import { PressableHeart } from "./PressableHeart"
@@ -20,6 +20,7 @@ type TourCardVariant = "horizontal" | "vertical"
 interface TourCardProps {
   tour: Tour
   variant?: TourCardVariant
+  basePath?: BasePathTabs
 }
 
 const formatDuration = (minutes: number): string => {
@@ -94,10 +95,18 @@ const StarRating = ({ rating, reviewCount, style }: StarRatingProps) => {
   )
 }
 
-export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
+export function TourCard({
+  tour,
+  variant = "vertical",
+  basePath: overrideBasePath,
+}: TourCardProps) {
   const router = useRouter()
   const { theme, themed } = useAppTheme()
   const { colors } = theme
+  const contextBasePath = useTourBasePath()
+  // Use provided basePath or detect from context
+  const basePath = overrideBasePath || contextBasePath
+
   const isFavorite = useUserProgressStore((state) => state.isFavorite(tour.id))
   const toggleFavorite = useUserProgressStore((state) => state.toggleFavorite)
   const getVisitedCount = useUserProgressStore((state) => state.getVisitedCount)
@@ -114,7 +123,7 @@ export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
   if (variant === "horizontal") {
     return (
       <Pressable
-        onPress={() => router.push(`/(tabs)/(explore)/tour/${tour.id}`)}
+        onPress={() => router.push(`${basePath}/tour/${tour.id}`)}
         style={themed($verticalContainer)}
       >
         <View style={$verticalImageContainer}>
@@ -134,7 +143,12 @@ export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
                 style={[themed($primaryColor), !tour.premium && themed($priceDiscounted)]}
               />
               {!tour.premium && (
-                <Text tx="tourCard:free" size="sm" weight="semiBold" style={themed($primaryColor)} />
+                <Text
+                  tx="tourCard:free"
+                  size="sm"
+                  weight="semiBold"
+                  style={themed($primaryColor)}
+                />
               )}
             </View>
           )}
@@ -172,7 +186,7 @@ export function TourCard({ tour, variant = "vertical" }: TourCardProps) {
 
   return (
     <Pressable
-      onPress={() => router.push(`/(tabs)/(explore)/tour/${tour.id}`)}
+      onPress={() => router.push(`${basePath}/tour/${tour.id}`)}
       style={[
         themed($container),
         {
