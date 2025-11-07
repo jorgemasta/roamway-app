@@ -207,11 +207,7 @@ export default function TourDetailScreen() {
           headerShown: true,
           title: tour.title,
           headerBackTitle: translate("tourDetailScreen:back"),
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()}>
-              <ChevronLeft size={24} color={colors.primary} />
-            </Pressable>
-          ),
+          headerBackButtonDisplayMode: "minimal",
         }}
       />
 

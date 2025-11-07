@@ -2,10 +2,10 @@ import { FlatList, View, Pressable, type ViewStyle, type TextStyle } from "react
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { ChevronLeft } from "lucide-react-native"
 
-import { translate } from "@/i18n/translate"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
+import { translate } from "@/i18n/translate"
 import { Tour } from "@/models/types"
 import { useTourStore } from "@/stores/useTourStore"
 import { useAppTheme } from "@/theme/context"
@@ -45,11 +45,7 @@ export default function CityDetailScreen() {
           headerShown: true,
           title: city.name,
           headerBackTitle: translate("cityDetailScreen:cities"),
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()}>
-              <ChevronLeft size={24} color={colors.primary} />
-            </Pressable>
-          ),
+          headerBackButtonDisplayMode: "minimal",
         }}
       />
 
