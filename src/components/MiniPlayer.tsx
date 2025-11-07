@@ -1,16 +1,16 @@
 import { useEffect, useRef } from "react"
 import { Animated, Pressable, View, type ViewStyle, ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
-import { Play, Pause } from "lucide-react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useActiveTrack } from "react-native-track-player"
 
 import { audioPlayer } from "@/services/audioPlayer"
-import { useAudioStore } from "@/stores/useAudioStore"
 import { useTourStore } from "@/stores/useTourStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
 import { AutoImage } from "./AutoImage"
+import { PlayPauseButton } from "./PlayPauseButton"
 import { Text } from "./Text"
 
 /**
@@ -29,35 +29,35 @@ export default function MiniPlayer() {
   const { theme, themed } = useAppTheme()
   const { colors } = theme
 
-  const currentPoiId = useAudioStore((state) => state.currentPoiId)
-  const currentTourId = useAudioStore((state) => state.currentTourId)
-  const isPlaying = useAudioStore((state) => state.isPlaying)
-  const isMiniPlayerVisible = useAudioStore((state) => state.isMiniPlayerVisible)
+  // Use TrackPlayer hooks for playback state (best practice per docs)
+  const activeTrack = useActiveTrack()
+
+  // Get current POI ID from active track (track IDs match POI IDs)
+  const currentPoiId = activeTrack?.id as string | undefined
 
   const getPoiById = useTourStore((state) => state.getPoiById)
   const getTourById = useTourStore((state) => state.getTourById)
 
   const slideAnim = useRef(new Animated.Value(0)).current
 
+  // Derive POI and Tour from active track
   const poi = currentPoiId ? getPoiById(currentPoiId) : null
-  const tour = currentTourId ? getTourById(currentTourId) : null
+  const tour = poi ? getTourById(poi.tourId) : null
+
+  // Show mini player when there's an active track
+  const isMiniPlayerVisible = !!activeTrack
 
   // Animate slide in/out
   useEffect(() => {
-    const shouldShow = isMiniPlayerVisible && currentPoiId !== null
     Animated.timing(slideAnim, {
-      toValue: shouldShow ? 1 : 0,
+      toValue: isMiniPlayerVisible ? 1 : 0,
       duration: 300,
       useNativeDriver: true,
     }).start()
-  }, [isMiniPlayerVisible, currentPoiId, slideAnim])
+  }, [isMiniPlayerVisible, slideAnim])
 
   const handleTogglePress = async () => {
-    if (isPlaying) {
-      await audioPlayer.pause()
-    } else {
-      await audioPlayer.play()
-    }
+    await audioPlayer.togglePlayback()
   }
 
   const handlePress = () => {
@@ -107,16 +107,13 @@ export default function MiniPlayer() {
         </View>
 
         {/* Controls */}
-        <Pressable
+        <PlayPauseButton
           onPress={handleTogglePress}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          {isPlaying ? (
-            <Pause size={24} color={colors.textDim} fill={colors.textDim} />
-          ) : (
-            <Play size={24} color={colors.primary} fill={colors.primary} />
-          )}
-        </Pressable>
+          size={24}
+          playColor={colors.primary}
+          pauseColor={colors.textDim}
+          iconContainerStyle={$iconContainer}
+        />
       </Pressable>
     </Animated.View>
   )
@@ -165,4 +162,9 @@ const $thumbnailIcon: ThemedStyle<ViewStyle> = (theme) => ({
 const $info: ViewStyle = {
   flex: 1,
   marginRight: 12,
+}
+
+const $iconContainer: ViewStyle = {
+  width: 24,
+  height: 24,
 }

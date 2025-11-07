@@ -1,13 +1,13 @@
-import { useEffect } from "react"
 import { View, Pressable, ViewStyle, TextStyle, ImageStyle } from "react-native"
-import { useRouter } from "expo-router"
-import { Play, Pause, RotateCcw, RotateCw } from "lucide-react-native"
+import { RotateCcw, RotateCw } from "lucide-react-native"
+import TrackPlayer, { useProgress, useActiveTrack } from "react-native-track-player"
 
 import { AutoImage } from "@/components/AutoImage"
+import { PlayPauseButton } from "@/components/PlayPauseButton"
+import { Progress } from "@/components/Progress"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { audioPlayer } from "@/services/audioPlayer"
-import { useAudioStore } from "@/stores/useAudioStore"
 import { useTourStore } from "@/stores/useTourStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -17,72 +17,43 @@ import type { ThemedStyle } from "@/theme/types"
  * Spotify/YouTube Music style player that slides up from bottom
  */
 export default function PlayerScreen() {
-  const router = useRouter()
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
 
-  const currentPoiId = useAudioStore((state) => state.currentPoiId)
-  const currentTourId = useAudioStore((state) => state.currentTourId)
-  const isPlaying = useAudioStore((state) => state.isPlaying)
-  const positionSec = useAudioStore((state) => state.positionSec)
-  const durationSec = useAudioStore((state) => state.durationSec)
+  // Use TrackPlayer hooks for playback state (best practice per docs)
+  const activeTrack = useActiveTrack()
+  const { duration } = useProgress()
+
+  const durationSec = duration
+
+  // Get current POI ID from active track (track IDs match POI IDs)
+  const currentPoiId = activeTrack?.id as string | undefined
 
   const getPoiById = useTourStore((state) => state.getPoiById)
   const getTourById = useTourStore((state) => state.getTourById)
 
+  // Derive POI and Tour from active track
   const poi = currentPoiId ? getPoiById(currentPoiId) : null
-  const tour = currentTourId ? getTourById(currentTourId) : null
-
-  // Auto-dismiss if no POI is playing
-  useEffect(() => {
-    if (!currentPoiId || !poi || !tour) {
-      router.back()
-    }
-  }, [currentPoiId, poi, tour, router])
+  const tour = poi ? getTourById(poi.tourId) : null
 
   const handleTogglePlayback = async () => {
-    if (isPlaying) {
-      await audioPlayer.pause()
-    } else {
-      await audioPlayer.play()
-    }
+    await audioPlayer.togglePlayback()
   }
 
   const handleSkipBack = async () => {
-    const newPosition = Math.max(0, positionSec - 15)
+    const { position } = await TrackPlayer.getProgress()
+    const newPosition = Math.max(0, position - 15)
     await audioPlayer.seekTo(newPosition)
   }
 
   const handleSkipForward = async () => {
-    const newPosition = Math.min(durationSec, positionSec + 15)
+    const { position } = await TrackPlayer.getProgress()
+    const newPosition = Math.min(durationSec, position + 15)
     await audioPlayer.seekTo(newPosition)
   }
 
-  // Format time helper
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = Math.floor(seconds % 60)
-    console.log({
-      mins,
-      secs,
-      seconds,
-    })
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
-
-  // Format remaining time (negative)
-  const formatRemainingTime = (seconds: number) => {
-    const remaining = durationSec - seconds
-    const mins = Math.floor(remaining / 60)
-    const secs = Math.floor(remaining % 60)
-    return `-${mins}:${secs.toString().padStart(2, "0")}`
-  }
-
-  // Calculate progress percentage
-  const progress = durationSec > 0 ? (positionSec / durationSec) * 100 : 0
-  console.log("progress", progress)
-
-  if (!poi || !tour) {
+  // Don't render if no track data (hooks will populate quickly)
+  if (!activeTrack || !poi || !tour) {
     return null
   }
 
@@ -90,7 +61,7 @@ export default function PlayerScreen() {
     <Screen
       preset="fixed"
       safeAreaEdges={["bottom"]}
-      backgroundColor={colors.primaryBackground}
+      backgroundColor={colors.palette.secondary900}
       contentContainerStyle={themed($screen)}
     >
       <View style={$container}>
@@ -102,13 +73,7 @@ export default function PlayerScreen() {
         {/* POI Image/Artwork */}
         <View style={themed($imageContainer)}>
           {poi.imageUrl ? (
-            <AutoImage
-              source={{ uri: poi.imageUrl }}
-              width={300}
-              height={300}
-              style={themed($image)}
-              resizeMode="cover"
-            />
+            <AutoImage source={{ uri: poi.imageUrl }} style={themed($image)} resizeMode="cover" />
           ) : (
             <View style={themed($imagePlaceholder)}>
               <Text
@@ -138,20 +103,7 @@ export default function PlayerScreen() {
 
         {/* Progress Bar */}
         <View style={[$progressSection, { marginTop: spacing.xl }]}>
-          <View style={themed($progressBarContainer)}>
-            <View style={[$progressBar, { backgroundColor: colors.palette.overlay50 }]}>
-              <View
-                style={[
-                  $progressFill,
-                  { width: `${progress}%`, backgroundColor: colors.palette.neutral100 },
-                ]}
-              />
-            </View>
-          </View>
-          <View style={$timeLabels}>
-            <Text text={formatTime(positionSec)} size="xxs" style={themed($timeText)} />
-            <Text text={formatRemainingTime(positionSec)} size="xxs" style={themed($timeText)} />
-          </View>
+          <Progress />
         </View>
 
         {/* Controls */}
@@ -162,7 +114,7 @@ export default function PlayerScreen() {
               <Text text="15" size="xs" weight="semiBold" style={themed($skipButtonText)} />
             </View>
             <RotateCcw
-              size={40}
+              size={50}
               color={colors.palette.neutral100}
               style={$skipIcon}
               strokeWidth={1.5}
@@ -170,25 +122,23 @@ export default function PlayerScreen() {
           </Pressable>
 
           {/* Play/Pause */}
-          <Pressable
+          <PlayPauseButton
             onPress={handleTogglePlayback}
-            style={[$playButton, { backgroundColor: colors.palette.neutral100 }]}
+            size={40}
+            playColor={colors.palette.secondary900}
+            pauseColor={colors.palette.secondary900}
+            buttonStyle={[$playButton, { backgroundColor: colors.palette.neutral100 }]}
+            iconContainerStyle={$iconContainer}
             hitSlop={12}
-          >
-            {isPlaying ? (
-              <Pause size={32} color={colors.primaryBackground} fill={colors.primaryBackground} />
-            ) : (
-              <Play size={32} color={colors.primaryBackground} fill={colors.primaryBackground} />
-            )}
-          </Pressable>
+          />
 
-          {/* Skip Forward 30s */}
+          {/* Skip Forward 15s */}
           <Pressable onPress={handleSkipForward} style={$skipButton} hitSlop={8}>
             <View style={themed($skipButtonContainer)}>
               <Text text="15" size="xs" weight="semiBold" style={themed($skipButtonText)} />
             </View>
             <RotateCw
-              size={40}
+              size={50}
               color={colors.palette.neutral100}
               style={$skipIcon}
               strokeWidth={1.5}
@@ -232,9 +182,10 @@ const $imageContainer: ThemedStyle<ViewStyle> = (theme) => ({
 })
 
 const $image: ThemedStyle<ImageStyle> = (theme) => ({
-  width: 240,
-  height: 240,
-  maxWidth: 300,
+  width: "100%",
+  height: "auto",
+  maxHeight: "100%",
+  aspectRatio: 1,
   borderRadius: 12,
   backgroundColor: theme.colors.palette.neutral100,
 })
@@ -262,6 +213,7 @@ const $content: ViewStyle = {
 const $titleSection: ViewStyle = {
   alignItems: "flex-start",
   width: "100%",
+  paddingTop: 16,
 }
 
 const $title: ThemedStyle<TextStyle> = (theme) => ({
@@ -279,37 +231,11 @@ const $progressSection: ViewStyle = {
   width: "100%",
 }
 
-const $progressBarContainer: ThemedStyle<ViewStyle> = () => ({
-  width: "100%",
-})
-
-const $progressBar: ViewStyle = {
-  height: 4,
-  borderRadius: 2,
-  overflow: "hidden",
-}
-
-const $progressFill: ViewStyle = {
-  height: "100%",
-  borderRadius: 1,
-}
-
-const $timeLabels: ViewStyle = {
-  flexDirection: "row",
-  justifyContent: "space-between",
-  marginTop: 6,
-}
-
-const $timeText: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.palette.neutral100,
-  height: 24,
-})
-
 const $controls: ThemedStyle<ViewStyle> = (theme) => ({
   flexDirection: "row",
   alignItems: "center",
   justifyContent: "center",
-  gap: 40,
+  gap: 32,
   height: 64,
   marginTop: theme.spacing.xl,
 })
@@ -329,20 +255,24 @@ const $skipButtonContainer: ThemedStyle<ViewStyle> = (_theme) => ({
   position: "absolute",
   top: "50%",
   left: "50%",
-  transform: [{ translateX: -16 }, { translateY: -28 }],
+  transform: [{ translateX: -16 }, { translateY: -24 }],
 })
 
 const $skipButtonText: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.palette.neutral100,
-  fontSize: 11,
 })
 
 const $skipIcon: ViewStyle = {}
 
 const $playButton: ViewStyle = {
-  width: 64,
-  height: 64,
-  borderRadius: 32,
+  width: 80,
+  height: 80,
+  borderRadius: 40,
   alignItems: "center",
   justifyContent: "center",
+}
+
+const $iconContainer: ViewStyle = {
+  width: 40,
+  height: 40,
 }

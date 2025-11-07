@@ -1,8 +1,7 @@
 import TrackPlayer, { Track, State, Event } from "react-native-track-player"
 
-import { POI, PlaybackSpeed } from "@/models/types"
+import { POI } from "@/models/types"
 import { setupTrackPlayer } from "@/services/trackPlayer"
-import { useAudioStore } from "@/stores/useAudioStore"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 
 /**
@@ -47,14 +46,7 @@ export class AudioPlayerService {
         await TrackPlayer.skip(startIndex)
       }
 
-      // Update store
-      const audioStore = useAudioStore.getState()
-      audioStore.setQueue(
-        pois.map((poi) => poi.id),
-        startIndex,
-      )
-      audioStore.setCurrentPoi(pois[startIndex].id, tourId)
-      audioStore.showMiniPlayer()
+      // No store updates needed - TrackPlayer hooks handle everything
 
       // Restore playback position if exists
       const progressStore = useUserProgressStore.getState()
@@ -63,12 +55,10 @@ export class AudioPlayerService {
 
       if (lastPosition && lastPosition > 0) {
         await TrackPlayer.seekTo(lastPosition)
-        audioStore.setPosition(lastPosition)
       }
 
       // Start playback
       await TrackPlayer.play()
-      audioStore.setPlaying(true)
     } catch (error) {
       console.error("Failed to play tour:", error)
       throw error
@@ -80,14 +70,11 @@ export class AudioPlayerService {
    */
   static async togglePlayback() {
     const state = await TrackPlayer.getState()
-    const audioStore = useAudioStore.getState()
 
     if (state === State.Playing) {
       await TrackPlayer.pause()
-      audioStore.setPlaying(false)
     } else {
       await TrackPlayer.play()
-      audioStore.setPlaying(true)
     }
   }
 
@@ -96,7 +83,6 @@ export class AudioPlayerService {
    */
   static async play() {
     await TrackPlayer.play()
-    useAudioStore.getState().setPlaying(true)
   }
 
   /**
@@ -104,7 +90,6 @@ export class AudioPlayerService {
    */
   static async pause() {
     await TrackPlayer.pause()
-    useAudioStore.getState().setPlaying(false)
   }
 
   /**
@@ -113,15 +98,13 @@ export class AudioPlayerService {
   static async skipToNext() {
     try {
       await TrackPlayer.skipToNext()
-      useAudioStore.getState().nextTrack()
 
       // Auto-play next track
       const settings = useUserProgressStore.getState().settings
       if (settings.autoAdvanceToNext) {
         await TrackPlayer.play()
-        useAudioStore.getState().setPlaying(true)
       }
-    } catch (error) {
+    } catch {
       console.log("No next track")
     }
   }
@@ -136,12 +119,10 @@ export class AudioPlayerService {
       // If more than 3 seconds into track, restart current track
       if (position > 3) {
         await TrackPlayer.seekTo(0)
-        useAudioStore.getState().setPosition(0)
       } else {
         await TrackPlayer.skipToPrevious()
-        useAudioStore.getState().previousTrack()
       }
-    } catch (error) {
+    } catch {
       console.log("No previous track")
     }
   }
@@ -151,15 +132,6 @@ export class AudioPlayerService {
    */
   static async seekTo(positionSec: number) {
     await TrackPlayer.seekTo(positionSec)
-    useAudioStore.getState().setPosition(positionSec)
-  }
-
-  /**
-   * Set playback speed
-   */
-  static async setSpeed(speed: number) {
-    await TrackPlayer.setRate(speed)
-    useAudioStore.getState().setSpeed(speed as PlaybackSpeed)
   }
 
   /**
@@ -168,11 +140,9 @@ export class AudioPlayerService {
   static async skipToQueueIndex(index: number) {
     try {
       await TrackPlayer.skip(index)
-      useAudioStore.getState().skipToQueueIndex(index)
       await TrackPlayer.play()
-      useAudioStore.getState().setPlaying(true)
-    } catch (error) {
-      console.error("Failed to skip to index:", error)
+    } catch (_error) {
+      console.error("Failed to skip to index:", _error)
     }
   }
 
@@ -182,7 +152,6 @@ export class AudioPlayerService {
   static async stop() {
     await TrackPlayer.stop()
     await TrackPlayer.reset()
-    useAudioStore.getState().reset()
   }
 
   /**
@@ -207,58 +176,39 @@ export class AudioPlayerService {
   }
 
   /**
-   * Setup event listeners
+   * Setup event listeners for business logic
    * Call this once in the app root
+   * Note: Playback state (isPlaying, position, duration) is now handled by TrackPlayer hooks
    */
   static setupEventListeners() {
-    // Track changed
-    TrackPlayer.addEventListener(Event.PlaybackActiveTrackChanged, async (event) => {
-      if (event.index !== undefined && event.index !== null) {
-        const track = await TrackPlayer.getTrack(event.index)
-        if (track) {
-          const audioStore = useAudioStore.getState()
-          audioStore.setCurrentPoi(track.id as string, audioStore.currentTourId || "")
-          audioStore.setPosition(0)
-        }
+    // Track changed - TrackPlayer manages queue internally, no need to sync
+
+    // Progress update - business logic only (saving progress, marking visited)
+    TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, async (event) => {
+      const activeTrack = await TrackPlayer.getActiveTrack()
+
+      if (!activeTrack) {
+        return
       }
-    })
 
-    // Playback state changed
-    TrackPlayer.addEventListener(Event.PlaybackState, (event) => {
-      const audioStore = useAudioStore.getState()
-      audioStore.setPlaying(event.state === State.Playing)
-    })
+      const currentPoiId = activeTrack.id as string
+      const currentTourId = (activeTrack.artist || "") as string // tourId is stored in artist field
 
-    // Progress update
-    TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, (event) => {
-      const audioStore = useAudioStore.getState()
-      audioStore.setPosition(event.position)
-      audioStore.setDuration(event.duration)
+      if (!currentTourId) {
+        return
+      }
 
       // Save position to progress store every 5 seconds
-      if (
-        Math.floor(event.position) % 5 === 0 &&
-        audioStore.currentPoiId &&
-        audioStore.currentTourId
-      ) {
+      if (Math.floor(event.position) % 5 === 0) {
         const progressStore = useUserProgressStore.getState()
-        progressStore.setLastPlayedPoi(
-          audioStore.currentTourId,
-          audioStore.currentPoiId,
-          event.position,
-        )
+        progressStore.setLastPlayedPoi(currentTourId, currentPoiId, event.position)
       }
 
       // Auto-mark as visited when 90% complete
-      if (
-        event.duration > 0 &&
-        event.position / event.duration >= 0.9 &&
-        audioStore.currentPoiId &&
-        audioStore.currentTourId
-      ) {
+      if (event.duration > 0 && event.position / event.duration >= 0.9) {
         const progressStore = useUserProgressStore.getState()
-        if (!progressStore.isPoiVisited(audioStore.currentTourId, audioStore.currentPoiId)) {
-          progressStore.markPoiVisited(audioStore.currentTourId, audioStore.currentPoiId, true)
+        if (!progressStore.isPoiVisited(currentTourId, currentPoiId)) {
+          progressStore.markPoiVisited(currentTourId, currentPoiId, true)
         }
       }
     })

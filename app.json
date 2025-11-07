@@ -39,8 +39,10 @@
       ]
     },
     "infoPlist": {
-      "ITSAppUsesNonExemptEncryption": false
-    }
+      "ITSAppUsesNonExemptEncryption": false,
+      "UIBackgroundModes": ["audio"]
+    },
+    "appleTeamId": "658JNM2FLL"
   },
   "web": {
     "favicon": "./assets/images/app-icon-web-favicon.png",

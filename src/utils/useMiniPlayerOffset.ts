@@ -1,5 +1,6 @@
+import { useActiveTrack } from "react-native-track-player"
+
 import { MINI_PLAYER_HEIGHT } from "@/components/MiniPlayer"
-import { useAudioStore } from "@/stores/useAudioStore"
 
 /**
  * Hook to get the bottom offset needed for content when mini player is visible.
@@ -7,13 +8,8 @@ import { useAudioStore } from "@/stores/useAudioStore"
  * @returns The height of the mini player when visible, or 0 when hidden
  */
 export function useMiniPlayerOffset(): number {
-  const isMiniPlayerVisible = useAudioStore((state) => state.isMiniPlayerVisible)
-  const currentPoiId = useAudioStore((state) => state.currentPoiId)
+  const activeTrack = useActiveTrack()
 
-  // Return the height only if mini player is actually visible
-  if (isMiniPlayerVisible && currentPoiId !== null) {
-    return MINI_PLAYER_HEIGHT
-  }
-
-  return 0
+  // Return the height if there's an active track (mini player is visible)
+  return activeTrack ? MINI_PLAYER_HEIGHT : 0
 }
