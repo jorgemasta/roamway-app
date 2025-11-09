@@ -87,6 +87,7 @@ const en = {
     pointsOfInterest: "Points of Interest",
     tourRoute: "Tour route",
     back: "Back",
+    otherToursInCity: "Other tours in {{city}}",
     alerts: {
       started: "Started {{tourTitle}}",
       failedToStartPlayback: "Failed to start playback",

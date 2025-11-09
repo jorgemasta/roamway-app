@@ -10,6 +10,7 @@ import { Screen } from "@/components/Screen"
 import { StarRating } from "@/components/StarRating"
 import { StatRow } from "@/components/StatRow"
 import { Text } from "@/components/Text"
+import { TourCard } from "@/components/TourCard"
 import { translate } from "@/i18n/translate"
 import { POI } from "@/models/types"
 import { audioPlayer } from "@/services/audioPlayer"
@@ -17,7 +18,6 @@ import { useTourStore } from "@/stores/useTourStore"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
-import { openDirections } from "@/utils/mapLinking"
 
 /**
  * Shared Tour Detail Screen Component - Shows POIs for a selected tour
@@ -33,8 +33,7 @@ export function TourDetailScreen() {
   const tour = id ? getTourById(id) : undefined
   const getCityById = useTourStore((state) => state.getCityById)
   const getPoisByIds = useTourStore((state) => state.getPoisByIds)
-  const isPoiVisited = useUserProgressStore((state) => state.isPoiVisited)
-  const markPoiVisited = useUserProgressStore((state) => state.markPoiVisited)
+  const getToursByCity = useTourStore((state) => state.getToursByCity)
   const getCustomPoiOrder = useUserProgressStore((state) => state.getCustomPoiOrder)
 
   const [pois, setPois] = useState<POI[]>([])
@@ -65,6 +64,9 @@ export function TourDetailScreen() {
   const city = tour ? getCityById(tour.cityId) : undefined
   const firstPoi = pois[0]
   const startLocation = firstPoi?.address || city?.name || ""
+
+  // Get other tours in the same city (excluding current tour)
+  const otherTours = tour ? getToursByCity(tour.cityId).filter((t) => t.id !== tour.id) : []
 
   // Show buy button if tour is not purchased and has a price
   const showBuyButton = !tour.purchased && tour.price !== undefined
@@ -98,47 +100,14 @@ export function TourDetailScreen() {
     }
   }
 
-  const handleToggleVisited = (poi: POI) => {
-    const visited = isPoiVisited(tour.id, poi.id)
-    markPoiVisited(tour.id, poi.id, !visited)
-  }
-
   const handleBuyNow = () => {
     // TODO: Implement purchase flow
     console.log("Buy now pressed for tour:", tour.id)
     Alert.alert(translate("common:success"), "Purchase flow will be implemented here")
   }
 
-  const handleOpenDirections = (poi: POI) => {
-    if (poi.latitude && poi.longitude) {
-      openDirections({
-        latitude: poi.latitude,
-        longitude: poi.longitude,
-        label: poi.title,
-        address: poi.address,
-      })
-    } else {
-      Alert.alert(
-        translate("common:locationUnavailable"),
-        translate("tourDetailScreen:alerts.noLocationData"),
-      )
-    }
-  }
-
   const renderPoiItem = ({ item, index }: { item: POI; index: number }) => {
-    const visited = isPoiVisited(tour.id, item.id)
-
-    return (
-      <PoiCard
-        poi={item}
-        index={index}
-        isPremium={tour.premium}
-        isVisited={visited}
-        onPress={handlePoiPress}
-        onToggleVisited={handleToggleVisited}
-        onOpenDirections={handleOpenDirections}
-      />
-    )
+    return <PoiCard poi={item} index={index} onPress={handlePoiPress} />
   }
 
   return (
@@ -165,9 +134,11 @@ export function TourDetailScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={[
             $listContent,
-            { paddingHorizontal: spacing.md },
+            {
+              paddingHorizontal: spacing.md,
+            },
             showBuyButton && {
-              paddingBottom: buyButtonHeight + spacing.md,
+              paddingBottom: buyButtonHeight + spacing.xxl,
             },
           ]}
           showsVerticalScrollIndicator={false}
@@ -230,6 +201,29 @@ export function TourDetailScreen() {
                 />
               </View>
             </View>
+          }
+          ListFooterComponent={
+            otherTours.length > 0 ? (
+              <View style={{ marginTop: spacing.md }}>
+                <Text
+                  tx="tourDetailScreen:otherToursInCity"
+                  txOptions={{ city: city?.name || "" }}
+                  weight="semiBold"
+                  size="md"
+                  style={[$sectionTitle, { marginBottom: spacing.md }]}
+                />
+                <View style={{ marginHorizontal: -spacing.md }}>
+                  <FlatList
+                    data={otherTours}
+                    renderItem={({ item }) => <TourCard tour={item} variant="vertical" />}
+                    keyExtractor={(item) => item.id}
+                    horizontal
+                    contentContainerStyle={{ paddingHorizontal: spacing.md }}
+                    showsHorizontalScrollIndicator={false}
+                  />
+                </View>
+              </View>
+            ) : null
           }
         />
 
@@ -321,8 +315,6 @@ const $tourStats: ThemedStyle<ViewStyle> = (theme) => ({
   marginBottom: theme.spacing.md,
   paddingBottom: theme.spacing.md,
 })
-
-const $poisSection: ViewStyle = {}
 
 const $sectionTitle: TextStyle = {
   marginBottom: 16,

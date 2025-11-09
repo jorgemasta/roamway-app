@@ -90,6 +90,7 @@ const de: Translations = {
     pointsOfInterest: "Points of Interest",
     tourRoute: "Tour-Route",
     back: "Back",
+    otherToursInCity: "Weitere Touren in {{city}}",
     alerts: {
       started: "Started {{tourTitle}}",
       failedToStartPlayback: "Failed to start playback",
