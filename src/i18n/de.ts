@@ -88,6 +88,7 @@ const de: Translations = {
     playTour: "Play Tour",
     buyNow: "Buy Now",
     pointsOfInterest: "Points of Interest",
+    tourRoute: "Tour-Route",
     back: "Back",
     alerts: {
       started: "Started {{tourTitle}}",

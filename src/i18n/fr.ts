@@ -88,6 +88,7 @@ const fr: Translations = {
     playTour: "Play Tour",
     buyNow: "Buy now",
     pointsOfInterest: "Points of Interest",
+    tourRoute: "Itinéraire du tour",
     back: "Back",
     alerts: {
       started: "Started {{tourTitle}}",

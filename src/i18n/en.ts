@@ -85,6 +85,7 @@ const en = {
     playTour: "Play Tour",
     buyNow: "Buy Now",
     pointsOfInterest: "Points of Interest",
+    tourRoute: "Tour route",
     back: "Back",
     alerts: {
       started: "Started {{tourTitle}}",
