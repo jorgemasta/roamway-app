@@ -221,9 +221,9 @@ export function TourDetailScreen() {
               </View>
 
               {/* POIs Section Title */}
-              <View style={[$poisSection, { paddingTop: spacing.lg }]}>
+              <View style={{ paddingTop: spacing.xs }}>
                 <Text
-                  tx="tourDetailScreen:pointsOfInterest"
+                  tx="tourDetailScreen:tourRoute"
                   weight="semiBold"
                   size="md"
                   style={$sectionTitle}

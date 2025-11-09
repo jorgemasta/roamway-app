@@ -1,98 +1,44 @@
-import { Pressable, View, type ViewStyle, type TextStyle } from "react-native"
-import { Clock, CheckCircle, Circle, Lock, MapPin } from "lucide-react-native"
+import { Pressable, View, type ViewStyle, type TextStyle, ImageStyle } from "react-native"
 
 import { Text } from "@/components/Text"
 import { POI } from "@/models/types"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
+import { AutoImage } from "./AutoImage"
+
 interface PoiCardProps {
   poi: POI
   index: number
-  isPremium: boolean
-  isVisited: boolean
   onPress: (poi: POI) => void
-  onToggleVisited: (poi: POI) => void
-  onOpenDirections: (poi: POI) => void
 }
 
-export function PoiCard({
-  poi,
-  index,
-  isPremium,
-  isVisited,
-  onPress,
-  onToggleVisited,
-  onOpenDirections,
-}: PoiCardProps) {
-  const { theme, themed } = useAppTheme()
-  const { colors } = theme
-  const minutes = Math.floor(poi.durationSec / 60)
-  const seconds = poi.durationSec % 60
+export function PoiCard({ poi, index, onPress }: PoiCardProps) {
+  const { themed } = useAppTheme()
 
   return (
     <View style={themed($poiCard)}>
       <Pressable style={$poiMain} onPress={() => onPress(poi)}>
-        <View style={$poiLeft}>
+        <View style={$verticalImageContainer}>
+          {poi.imageUrl && <AutoImage source={{ uri: poi.imageUrl }} style={$verticalImage} />}
           <View style={themed($poiNumber)}>
-            <Text
-              text={String(index + 1)}
-              size="sm"
-              weight="semiBold"
-              style={themed($primaryColor)}
-            />
-          </View>
-
-          <View style={$poiContent}>
-            <View style={$poiTitleRow}>
-              <Text
-                text={poi.title}
-                weight="medium"
-                size="md"
-                numberOfLines={2}
-                style={$poiTitle}
-              />
-              {isPremium && (
-                <View style={themed($lockBadge)}>
-                  <Lock size={14} color={colors.primary} />
-                </View>
-              )}
-            </View>
-
-            <View style={$poiMeta}>
-              <Clock size={14} color={colors.textDim} />
-              <Text
-                text={`${minutes}:${seconds.toString().padStart(2, "0")}`}
-                size="sm"
-                style={[$poiDuration, themed($textDimColor)]}
-              />
-
-              {poi.latitude && poi.longitude && (
-                <Pressable style={themed($mapButton)} onPress={() => onOpenDirections(poi)}>
-                  <MapPin size={14} color={colors.primary} />
-                  <Text
-                    tx="tourDetailScreen:directions"
-                    size="xs"
-                    weight="medium"
-                    style={[$mapButtonText, themed($primaryColor)]}
-                  />
-                </Pressable>
-              )}
-            </View>
+            <Text text={String(index + 1)} size="xs" weight="semiBold" />
           </View>
         </View>
+        <View style={$poiContent}>
+          <View style={$poiTitleRow}>
+            <Text text={poi.title} weight="medium" size="md" numberOfLines={2} style={$poiTitle} />
+          </View>
 
-        <Pressable
-          style={$checkButton}
-          onPress={() => onToggleVisited(poi)}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          {isVisited ? (
-            <CheckCircle size={24} color="#10B981" />
-          ) : (
-            <Circle size={24} color={colors.textDim} />
+          {poi.summary && (
+            <Text
+              text={poi.summary}
+              size="sm"
+              numberOfLines={2}
+              style={[$poiSummary, themed($textDimColor)]}
+            />
           )}
-        </Pressable>
+        </View>
       </Pressable>
     </View>
   )
@@ -116,19 +62,27 @@ const $poiMain: ViewStyle = {
   padding: 16,
 }
 
-const $poiLeft: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  flex: 1,
+const $verticalImageContainer: ViewStyle = {
+  width: 80,
+  height: 80,
+}
+const $verticalImage: ImageStyle = {
+  width: "100%",
+  height: "100%",
+  backgroundColor: "#E5E5E5",
+  borderRadius: 12,
 }
 
 const $poiNumber: ThemedStyle<ViewStyle> = (theme) => ({
   alignItems: "center",
-  borderRadius: 16,
-  height: 32,
+  borderRadius: 8,
+  height: 24,
   justifyContent: "center",
-  width: 32,
+  width: 24,
   backgroundColor: theme.colors.palette.primary50,
+  position: "absolute",
+  top: 8,
+  left: 8,
 })
 
 const $poiContent: ViewStyle = {
@@ -146,6 +100,10 @@ const $poiTitle: TextStyle = {
   flex: 1,
 }
 
+const $poiSummary: TextStyle = {
+  marginBottom: 6,
+}
+
 const $lockBadge: ThemedStyle<ViewStyle> = (theme) => ({
   borderRadius: 6,
   marginLeft: 8,
@@ -153,38 +111,6 @@ const $lockBadge: ThemedStyle<ViewStyle> = (theme) => ({
   backgroundColor: theme.colors.palette.primary100,
 })
 
-const $poiMeta: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-}
-
-const $poiDuration: TextStyle = {
-  marginLeft: 6,
-}
-
-const $mapButton: ThemedStyle<ViewStyle> = (theme) => ({
-  alignItems: "center",
-  borderRadius: 6,
-  flexDirection: "row",
-  marginLeft: 12,
-  paddingHorizontal: 8,
-  paddingVertical: 4,
-  backgroundColor: theme.colors.palette.primary50,
-})
-
-const $mapButtonText: TextStyle = {
-  marginLeft: 4,
-}
-
-const $checkButton: ViewStyle = {
-  padding: 8,
-}
-
-const $primaryColor: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.primary,
-})
-
 const $textDimColor: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
 })
-

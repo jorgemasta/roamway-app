@@ -32,6 +32,7 @@ export interface POI {
   id: string
   tourId: string
   title: string
+  summary?: string
   audioUrl: string // URL to audio file (will be CDN in production)
   durationSec: number // Duration in seconds
   imageUrl?: string
