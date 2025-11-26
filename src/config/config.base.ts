@@ -2,6 +2,8 @@ export interface ConfigBaseProps {
   persistNavigation: "always" | "dev" | "prod" | "never"
   catchErrors: "always" | "dev" | "prod" | "never"
   exitRoutes: string[]
+  supabaseUrl: string
+  supabaseAnonKey: string
 }
 
 export type PersistNavigationConfig = ConfigBaseProps["persistNavigation"]
@@ -21,6 +23,14 @@ const BaseConfig: ConfigBaseProps = {
    * is pressed while in that screen. Only affects Android.
    */
   exitRoutes: ["Welcome"],
+
+  /**
+   * Supabase configuration
+   * These values should be set in config.dev.ts and config.prod.ts
+   * For local development, use: http://localhost:54321
+   */
+  supabaseUrl: "",
+  supabaseAnonKey: "",
 }
 
 export default BaseConfig

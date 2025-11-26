@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react"
 import { Stack, SplashScreen } from "expo-router"
 import { useFonts } from "@expo-google-fonts/space-grotesk"
+import { QueryClientProvider } from "@tanstack/react-query"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context"
 import TrackPlayer from "react-native-track-player"
 
 import { initI18n } from "@/i18n"
 import { audioPlayer } from "@/services/audioPlayer"
+import { queryClient } from "@/services/queryClient"
 import { setupTrackPlayer, PlaybackService } from "@/services/trackPlayer"
 import { ThemeProvider } from "@/theme/context"
 import { customFontsToLoad } from "@/theme/typography"
@@ -88,25 +90,27 @@ export default function Root() {
   }
 
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <ThemeProvider>
-        <KeyboardProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-            }}
-          >
-            <Stack.Screen
-              name="player"
-              options={{
-                presentation: "modal",
-                gestureEnabled: true,
-                animation: "slide_from_bottom",
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <ThemeProvider>
+          <KeyboardProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
               }}
-            />
-          </Stack>
-        </KeyboardProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+            >
+              <Stack.Screen
+                name="player"
+                options={{
+                  presentation: "modal",
+                  gestureEnabled: true,
+                  animation: "slide_from_bottom",
+                }}
+              />
+            </Stack>
+          </KeyboardProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </QueryClientProvider>
   )
 }
