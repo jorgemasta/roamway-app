@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/EmptyState"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
+import { TourCardSkeleton } from "@/components/TourCard.skeleton"
 import type { Tables } from "@/services/supabase/db.types"
 import { useTours } from "@/services/supabase/queries"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
@@ -34,9 +35,13 @@ export default function FavoritesScreen() {
         >
           <Text tx="favoritesScreen:title" weight="bold" size="xxl" />
         </View>
-        <View style={{ padding: spacing.lg }}>
-          <Text text="Loading..." />
-        </View>
+        <FlatList
+          data={Array.from({ length: 5 })}
+          keyExtractor={(_, index) => `skeleton-favorite-${index}`}
+          renderItem={() => <TourCardSkeleton variant="horizontal" />}
+          contentContainerStyle={[$listContent, { padding: spacing.md }]}
+          showsVerticalScrollIndicator={false}
+        />
       </Screen>
     )
   }

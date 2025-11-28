@@ -4,10 +4,12 @@ import { useRouter } from "expo-router"
 import { ChevronDown, ChevronUp, Search } from "lucide-react-native"
 
 import { CityCard } from "@/components/CityCard"
+import { CityCardSkeleton } from "@/components/CityCard.skeleton"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TextField } from "@/components/TextField"
 import { TourCard } from "@/components/TourCard"
+import { TourCardSkeleton } from "@/components/TourCard.skeleton"
 import { TxKeyPath } from "@/i18n"
 import { useCities, useTours } from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
@@ -85,13 +87,6 @@ export default function ExploreScreen() {
         <Text tx="exploreScreen:brandName" weight="bold" size="xl" style={themed($primaryText)} />
       </View>
 
-      {/** TODO: Use skeleton loader when loading */}
-      {isLoading && (
-        <View style={{ padding: spacing.lg }}>
-          <Text text="Loading..." style={themed($textDimColor)} />
-        </View>
-      )}
-
       {/* Tagline */}
       <View style={themed($tagline)}>
         <Text tx="exploreScreen:tagline" weight="semiBold" size="xxl" style={$taglineText} />
@@ -122,14 +117,25 @@ export default function ExploreScreen() {
           >
             <Text tx="exploreScreen:featuredDestinations" weight="bold" size="lg" />
           </View>
-          <FlatList
-            horizontal
-            data={cities}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <CityCard city={item} />}
-            contentContainerStyle={$horizontalList}
-            showsHorizontalScrollIndicator={false}
-          />
+          {isLoading ? (
+            <FlatList
+              horizontal
+              data={Array.from({ length: 5 })}
+              keyExtractor={(_, index) => `skeleton-city-${index}`}
+              renderItem={() => <CityCardSkeleton />}
+              contentContainerStyle={$horizontalList}
+              showsHorizontalScrollIndicator={false}
+            />
+          ) : (
+            <FlatList
+              horizontal
+              data={cities}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => <CityCard city={item} />}
+              contentContainerStyle={$horizontalList}
+              showsHorizontalScrollIndicator={false}
+            />
+          )}
 
           {/* Most Popular Tours Section */}
           <View
@@ -140,14 +146,25 @@ export default function ExploreScreen() {
           >
             <Text tx="exploreScreen:mostPopularTours" weight="bold" size="lg" />
           </View>
-          <FlatList
-            horizontal
-            data={popularTours}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <TourCard tour={item} />}
-            contentContainerStyle={$horizontalList}
-            showsHorizontalScrollIndicator={false}
-          />
+          {isLoading ? (
+            <FlatList
+              horizontal
+              data={Array.from({ length: 5 })}
+              keyExtractor={(_, index) => `skeleton-tour-${index}`}
+              renderItem={() => <TourCardSkeleton variant="vertical" />}
+              contentContainerStyle={$horizontalList}
+              showsHorizontalScrollIndicator={false}
+            />
+          ) : (
+            <FlatList
+              horizontal
+              data={popularTours}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => <TourCard tour={item} />}
+              contentContainerStyle={$horizontalList}
+              showsHorizontalScrollIndicator={false}
+            />
+          )}
 
           {/* FAQ Section */}
           <View

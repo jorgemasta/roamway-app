@@ -2,8 +2,10 @@ import { FlatList, View, type ViewStyle, type TextStyle } from "react-native"
 import { Stack, useLocalSearchParams } from "expo-router"
 
 import { Screen } from "@/components/Screen"
+import { Skeleton } from "@/components/Skeleton"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
+import { TourCardSkeleton } from "@/components/TourCard.skeleton"
 import { translate } from "@/i18n/translate"
 import type { Tables } from "@/services/supabase/db.types"
 import { useCityById, useToursByCity } from "@/services/supabase/queries"
@@ -26,9 +28,41 @@ export function CityDetailScreen() {
 
   if (isLoading) {
     return (
-      <Screen preset="fixed">
-        <Text text="Loading..." />
-      </Screen>
+      <>
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            title: "",
+            headerBackTitle: translate("cityDetailScreen:cities"),
+            headerBackButtonDisplayMode: "minimal",
+            headerStyle: {
+              backgroundColor: colors.background,
+            },
+            headerTitleStyle: {
+              color: colors.text,
+            },
+          }}
+        />
+        <Screen preset="fixed" safeAreaEdges={[]}>
+          <FlatList
+            data={Array.from({ length: 5 })}
+            keyExtractor={(_, index) => `skeleton-city-tour-${index}`}
+            renderItem={() => <TourCardSkeleton variant="horizontal" />}
+            contentContainerStyle={[$listContent, { paddingHorizontal: spacing.md }]}
+            showsVerticalScrollIndicator={false}
+            ListHeaderComponent={
+              <View style={[$toursSection, { paddingTop: spacing.md }]}>
+                <Skeleton
+                  width={150}
+                  height={20}
+                  borderRadius={4}
+                  style={themed(sectionTitleSkeleton)}
+                />
+              </View>
+            }
+          />
+        </Screen>
+      </>
     )
   }
 
@@ -86,18 +120,14 @@ export function CityDetailScreen() {
   )
 }
 
-const $cityHeader: ThemedStyle<ViewStyle> = () => ({
-  borderBottomWidth: 1,
-})
-
-const $cityDescription: TextStyle = {
-  lineHeight: 20,
-}
-
 const $toursSection: ViewStyle = {}
 
 const $sectionTitle: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
+  marginBottom: theme.spacing.sm,
+})
+
+const sectionTitleSkeleton: ThemedStyle<ViewStyle> = (theme) => ({
   marginBottom: theme.spacing.sm,
 })
 

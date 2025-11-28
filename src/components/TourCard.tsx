@@ -22,6 +22,15 @@ interface TourCardProps {
   basePath?: BasePathTabs
 }
 
+const formatDuration = (minutes: number): string => {
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  if (hours > 0) {
+    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
+  }
+  return `${mins} minutes`
+}
+
 export function TourCard({
   tour,
   variant = "vertical",

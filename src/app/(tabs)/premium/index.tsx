@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/EmptyState"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
+import { TourCardSkeleton } from "@/components/TourCard.skeleton"
 import type { Tables } from "@/services/supabase/db.types"
 import { useTours } from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
@@ -32,9 +33,13 @@ export default function PremiumScreen() {
         >
           <Text tx="purchasedScreen:title" weight="bold" size="xxl" />
         </View>
-        <View style={{ padding: spacing.lg }}>
-          <Text text="Loading..." />
-        </View>
+        <FlatList
+          data={Array.from({ length: 5 })}
+          keyExtractor={(_, index) => `skeleton-premium-${index}`}
+          renderItem={() => <TourCardSkeleton variant="horizontal" />}
+          contentContainerStyle={[$listContent, { padding: spacing.md }]}
+          showsVerticalScrollIndicator={false}
+        />
       </Screen>
     )
   }
@@ -85,4 +90,3 @@ const $emptyState: ThemedStyle<ViewStyle> = (theme) => ({
   paddingHorizontal: theme.spacing.md,
   paddingTop: theme.spacing.xxl,
 })
-

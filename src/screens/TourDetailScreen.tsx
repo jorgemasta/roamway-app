@@ -6,6 +6,7 @@ import { MapPin, Navigation, CreditCard } from "lucide-react-native"
 import { AutoImage } from "@/components/AutoImage"
 import { Button } from "@/components/Button"
 import { PoiCard } from "@/components/PoiCard"
+import { PoiCardSkeleton } from "@/components/PoiCard.skeleton"
 import { Screen } from "@/components/Screen"
 import { StarRating } from "@/components/StarRating"
 import { StatRow } from "@/components/StatRow"
@@ -34,21 +35,48 @@ export function TourDetailScreen() {
   const { colors, spacing } = theme
 
   // Fetch data from Supabase
-  const { data: tour, isLoading: tourLoading } = useTourById(id || "")
-  const { data: pois = [], isLoading: poisLoading } = usePoisByTourId(id || "")
+  const { data: tour, isLoading: isLoadingTour } = useTourById(id || "")
+  const { data: pois = [], isLoading: isLoadingPois } = usePoisByTourId(id || "")
   const { data: city } = useCityById(tour?.city_id || "")
   const { data: allToursInCity = [] } = useToursByCity(tour?.city_id || "")
 
   const [buyButtonHeight, setBuyButtonHeight] = useState(0)
   const buyButtonRef = useRef<View>(null)
 
-  const isLoading = tourLoading || poisLoading
+  const isLoading = isLoadingTour || isLoadingPois
 
   if (isLoading) {
     return (
-      <Screen preset="fixed">
-        <Text text="Loading..." />
-      </Screen>
+      <>
+        <Stack.Screen
+          options={{
+            headerShown: true,
+            title: "",
+            headerBackTitle: translate("tourDetailScreen:back"),
+            headerBackButtonDisplayMode: "minimal",
+            headerStyle: {
+              backgroundColor: colors.background,
+            },
+            headerTitleStyle: {
+              color: colors.text,
+            },
+          }}
+        />
+        <Screen preset="fixed" safeAreaEdges={[]}>
+          <FlatList
+            data={Array.from({ length: 2 })}
+            keyExtractor={(_, index) => `skeleton-poi-${index}`}
+            renderItem={() => <PoiCardSkeleton />}
+            contentContainerStyle={[
+              $listContent,
+              {
+                padding: spacing.md,
+              },
+            ]}
+            showsVerticalScrollIndicator={false}
+          />
+        </Screen>
+      </>
     )
   }
 
