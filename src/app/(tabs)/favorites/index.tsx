@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { FlatList, View, type ViewStyle } from "react-native"
 
 import { EmptyState } from "@/components/EmptyState"
@@ -18,10 +19,13 @@ export default function FavoritesScreen() {
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
   const { data: tours = [], isLoading } = useTours()
-  const isFavorite = useUserProgressStore((state) => state.isFavorite)
+  const favoriteTourIds = useUserProgressStore((state) => state.progress.favoriteTourIds || [])
 
-  // Get favorite tours
-  const favoriteTours = tours.filter((tour) => isFavorite(tour.id))
+  // Get favorite tours - recomputes when favoriteTourIds changes
+  const favoriteTours = useMemo(() => {
+    const favoriteSet = new Set(favoriteTourIds)
+    return tours.filter((tour) => favoriteSet.has(tour.id))
+  }, [tours, favoriteTourIds])
 
   const renderTourItem = ({ item }: { item: Tables<"tours"> }) => {
     return <TourCard tour={item} variant="horizontal" />
