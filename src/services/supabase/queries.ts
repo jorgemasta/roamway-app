@@ -34,6 +34,7 @@ export const tourKeys = {
   byCity: (cityId: string) => [...tourKeys.all, "byCity", cityId] as const,
   details: () => [...tourKeys.all, "detail"] as const,
   detail: (id: string) => [...tourKeys.details(), id] as const,
+  search: (query: string) => [...tourKeys.all, "search", query] as const,
 }
 
 export const poiKeys = {
@@ -102,6 +103,23 @@ export async function fetchToursByCity(cityId: string): Promise<TourRow[]> {
     .select("*")
     .eq("city_id", cityId)
     .order("name")
+
+  if (error) {
+    throw new Error(getSupabaseErrorMessage(error))
+  }
+
+  return data ?? []
+}
+
+/**
+ * Search tours using the backend RPC function
+ */
+export async function searchTours(
+  searchQuery: string,
+): Promise<Database["public"]["Functions"]["search_tours"]["Returns"]> {
+  const { data, error } = await supabase.rpc("search_tours", {
+    search_query: searchQuery,
+  })
 
   if (error) {
     throw new Error(getSupabaseErrorMessage(error))
@@ -267,5 +285,24 @@ export function usePoisByTourId(tourId: string) {
     queryKey: poiKeys.byTour(tourId),
     queryFn: () => fetchPoisByTourId(tourId),
     enabled: !!tourId,
+  })
+}
+
+/**
+ * Hook to search tours using the backend RPC function
+ *
+ * @param query - Search query string
+ * @returns Query result with search results, loading state, and error
+ *
+ * @example
+ * ```tsx
+ * const { data: searchResults, isLoading, error } = useSearchTours("barcelona")
+ * ```
+ */
+export function useSearchTours(query: string) {
+  return useQuery({
+    queryKey: tourKeys.search(query),
+    queryFn: () => searchTours(query),
+    enabled: query.length > 0,
   })
 }

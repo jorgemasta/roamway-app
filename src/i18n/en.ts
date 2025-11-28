@@ -41,6 +41,7 @@ const en = {
     cities: "Cities",
     tours: "Tours",
     noResults: "No results found",
+    nResultsFound: "{{count}} results found",
     faq: {
       question1: "How do audio tours work?",
       answer1:

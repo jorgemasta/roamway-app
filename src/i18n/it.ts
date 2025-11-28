@@ -44,6 +44,7 @@ const it: Translations = {
     cities: "Città",
     tours: "Tour",
     noResults: "Nessun risultato trovato",
+    nResultsFound: "{{count}} risultati trovati",
     faq: {
       question1: "Come funzionano i tour audio?",
       answer1:

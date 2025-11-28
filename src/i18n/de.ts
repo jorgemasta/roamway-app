@@ -44,6 +44,7 @@ const de: Translations = {
     cities: "Städte",
     tours: "Touren",
     noResults: "Keine Ergebnisse gefunden",
+    nResultsFound: "{{count}} Ergebnisse gefunden",
     faq: {
       question1: "Wie funktionieren Audioguides?",
       answer1:

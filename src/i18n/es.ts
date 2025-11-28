@@ -44,6 +44,7 @@ const es: Translations = {
     cities: "Ciudades",
     tours: "Tours",
     noResults: "No se encontraron resultados",
+    nResultsFound: "{{count}} resultados encontrados",
     faq: {
       question1: "¿Cómo funcionan las audioguías?",
       answer1:

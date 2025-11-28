@@ -6,12 +6,14 @@ import { ChevronDown, ChevronUp, Search } from "lucide-react-native"
 import { CityCard } from "@/components/CityCard"
 import { CityCardSkeleton } from "@/components/CityCard.skeleton"
 import { Screen } from "@/components/Screen"
+import { Skeleton } from "@/components/Skeleton"
 import { Text } from "@/components/Text"
 import { TextField } from "@/components/TextField"
 import { TourCard } from "@/components/TourCard"
 import { TourCardSkeleton } from "@/components/TourCard.skeleton"
 import { TxKeyPath } from "@/i18n"
-import { useCities, useTours } from "@/services/supabase/queries"
+import { translate } from "@/i18n/translate"
+import { useCities, useTours, useSearchTours } from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
@@ -65,18 +67,8 @@ export default function ExploreScreen() {
   // Get most popular tours (sorted by favorite_count)
   const popularTours = [...tours].sort((a, b) => b.favorite_count - a.favorite_count).slice(0, 10)
 
-  // Filter cities and tours based on search
-  const filteredCities = cities.filter(
-    (city) =>
-      city.canonical_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      city.country.toLowerCase().includes(searchQuery.toLowerCase()),
-  )
-
-  const filteredTours = tours.filter(
-    (tour) =>
-      tour.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tour.summary?.toLowerCase().includes(searchQuery.toLowerCase()),
-  )
+  // Backend search for tours
+  const { data: searchResults = [], isLoading: searchLoading } = useSearchTours(searchQuery)
 
   const isLoading = citiesLoading || toursLoading
 
@@ -211,34 +203,22 @@ export default function ExploreScreen() {
 
       {searchQuery && (
         <View style={[$searchResults, { paddingHorizontal: spacing.md }]}>
-          {filteredCities.length > 0 && (
-            <View style={$searchSection}>
-              <Text
-                tx="exploreScreen:cities"
-                weight="semiBold"
-                size="md"
-                style={$searchSectionTitle}
-              />
-              {filteredCities.map((city) => (
-                <Pressable
-                  key={city.id}
-                  onPress={() => router.push(`/(tabs)/explore/city/${city.id}`)}
-                  style={themed($searchItem)}
-                >
-                  <Text text={city.canonical_name} size="md" />
-                </Pressable>
-              ))}
+          {searchLoading ? (
+            <View style={$emptySearch}>
+              <Skeleton width="100%" height={32} />
+              <Skeleton width="100%" height={32} />
+              <Skeleton width="100%" height={32} />
             </View>
-          )}
-          {filteredTours.length > 0 && (
+          ) : searchResults.length > 0 ? (
             <View style={$searchSection}>
               <Text
-                tx="exploreScreen:tours"
-                weight="semiBold"
-                size="md"
-                style={$searchSectionTitle}
+                text={translate("exploreScreen:nResultsFound", {
+                  count: searchResults.length,
+                })}
+                weight="bold"
+                size="xs"
               />
-              {filteredTours.map((tour) => (
+              {searchResults.map((tour) => (
                 <Pressable
                   key={tour.id}
                   onPress={() => router.push(`/(tabs)/explore/tour/${tour.id}`)}
@@ -248,8 +228,7 @@ export default function ExploreScreen() {
                 </Pressable>
               ))}
             </View>
-          )}
-          {filteredCities.length === 0 && filteredTours.length === 0 && (
+          ) : (
             <View style={$emptySearch}>
               <Text tx="exploreScreen:noResults" size="md" style={themed($textDimColor)} />
             </View>
@@ -369,10 +348,6 @@ const $searchSection: ViewStyle = {
   marginBottom: 24,
 }
 
-const $searchSectionTitle: TextStyle = {
-  marginBottom: 12,
-}
-
 const $searchItem: ThemedStyle<ViewStyle> = (theme) => ({
   borderBottomWidth: 1,
   borderBottomColor: theme.colors.border,
@@ -380,6 +355,5 @@ const $searchItem: ThemedStyle<ViewStyle> = (theme) => ({
 })
 
 const $emptySearch: ViewStyle = {
-  alignItems: "center",
-  paddingVertical: 40,
+  gap: 12,
 }
