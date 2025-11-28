@@ -48,13 +48,13 @@ export default function TabLayout() {
             tabBarIcon: ({ color, size }) => <Heart color={color} size={size} />,
           }}
         />
-        <Tabs.Screen
+        {/*       <Tabs.Screen
           name="premium"
           options={{
             title: translate("tabs:premium"),
             tabBarIcon: ({ color, size }) => <Crown color={color} size={size} />,
           }}
-        />
+        /> */}
         <Tabs.Screen
           name="profile"
           options={{
