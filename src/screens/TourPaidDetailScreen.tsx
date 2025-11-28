@@ -27,9 +27,9 @@ import { StarRating } from "@/components/StarRating"
 import { StatRow } from "@/components/StatRow"
 import { Text } from "@/components/Text"
 import { translate } from "@/i18n/translate"
-import { POI } from "@/models/types"
 import { audioPlayer } from "@/services/audioPlayer"
-import { useTourStore } from "@/stores/useTourStore"
+import type { Tables } from "@/services/supabase/db.types"
+import { useCityById, usePoisByTourId, useTourById } from "@/services/supabase/queries"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -45,28 +45,27 @@ export function TourDetailScreen() {
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
 
-  const getTourById = useTourStore((state) => state.getTourById)
-  const tour = id ? getTourById(id) : undefined
-  const getCityById = useTourStore((state) => state.getCityById)
-  const getPoisByIds = useTourStore((state) => state.getPoisByIds)
+  // Fetch data from Supabase
+  const { data: tour, isLoading: tourLoading } = useTourById(id || "")
+  const { data: pois = [], isLoading: poisLoading } = usePoisByTourId(id || "")
+  const { data: city } = useCityById(tour?.city_id || "")
+
   const getTourProgress = useUserProgressStore((state) => state.getTourProgress)
   const isPoiVisited = useUserProgressStore((state) => state.isPoiVisited)
   const markPoiVisited = useUserProgressStore((state) => state.markPoiVisited)
   const getCustomPoiOrder = useUserProgressStore((state) => state.getCustomPoiOrder)
 
-  const [pois, setPois] = useState<POI[]>([])
+  const isLoading = tourLoading || poisLoading
   const [buyButtonHeight, setBuyButtonHeight] = useState(0)
   const buyButtonRef = useRef<View>(null)
 
-  useEffect(() => {
-    if (tour) {
-      // Get custom order or use default
-      const customOrder = getCustomPoiOrder(tour.id)
-      const order = customOrder || tour.defaultPoiOrder
-      const poisData = getPoisByIds(order)
-      setPois(poisData)
-    }
-  }, [tour, getCustomPoiOrder, getPoisByIds])
+  if (isLoading) {
+    return (
+      <Screen preset="fixed">
+        <Text text="Loading..." />
+      </Screen>
+    )
+  }
 
   if (!tour) {
     return (
@@ -76,13 +75,14 @@ export function TourDetailScreen() {
     )
   }
 
+  const coverImage = tour.images?.[0] || null
+
   const tourProgress = getTourProgress(tour.id)
   const visitedCount = tourProgress?.visitedPoiIds.length || 0
   const totalPois = pois.length
   const progress = totalPois > 0 ? (visitedCount / totalPois) * 100 : 0
 
-  // Get city and start location info
-  const city = tour ? getCityById(tour.cityId) : undefined
+  // Get start location info
   const firstPoi = pois[0]
   const startLocation = firstPoi?.address || city?.name || ""
 
@@ -96,7 +96,7 @@ export function TourDetailScreen() {
       const startPoi = firstUnvisited || pois[0]
 
       if (startPoi) {
-        await audioPlayer.playTour(tour.id, tour.title, pois, startPoi.id)
+        await audioPlayer.playTour(tour.id, tour.name, pois, startPoi.id)
         // Open full player modal after starting playback
         router.push("/player")
       }
@@ -109,7 +109,7 @@ export function TourDetailScreen() {
     }
   }
 
-  const handlePoiPress = async (poi: POI) => {
+  const handlePoiPress = async (poi: Tables<"pois_with_computed">) => {
     // Check if premium and locked (POIs inherit premium status from tour)
     if (tour.premium) {
       Alert.alert(
@@ -127,7 +127,7 @@ export function TourDetailScreen() {
     }
 
     try {
-      await audioPlayer.playTour(tour.id, tour.title, pois, poi.id)
+      await audioPlayer.playTour(tour.id, tour.name, pois, poi.id)
       // Open full player modal after starting playback
       router.push("/player")
     } catch {
@@ -138,7 +138,7 @@ export function TourDetailScreen() {
     }
   }
 
-  const handleToggleVisited = (poi: POI) => {
+  const handleToggleVisited = (poi: Tables<"pois_with_computed">) => {
     const visited = isPoiVisited(tour.id, poi.id)
     markPoiVisited(tour.id, poi.id, !visited)
   }
@@ -149,7 +149,7 @@ export function TourDetailScreen() {
     Alert.alert(translate("common:success"), "Purchase flow will be implemented here")
   }
 
-  const handleOpenDirections = (poi: POI) => {
+  const handleOpenDirections = (poi: Tables<"pois_with_computed">) => {
     if (poi.latitude && poi.longitude) {
       openDirections({
         latitude: poi.latitude,
@@ -243,7 +243,7 @@ export function TourDetailScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: tour.title,
+          title: tour.name,
           headerBackTitle: translate("tourDetailScreen:back"),
           headerBackButtonDisplayMode: "minimal",
           headerStyle: {
@@ -280,8 +280,8 @@ export function TourDetailScreen() {
                   },
                 ]}
               >
-                {tour.coverUrl && <AutoImage source={tour.coverUrl} style={themed($coverImage)} />}
-                <Text text={tour.title} weight="bold" size="xl" style={$tourTitle} />
+                {coverImage && <AutoImage source={coverImage} style={themed($coverImage)} />}
+                <Text text={tour.name} weight="bold" size="xl" style={$tourTitle} />
                 {tour.summary && (
                   <Text
                     text={tour.summary}
@@ -292,7 +292,7 @@ export function TourDetailScreen() {
 
                 <StarRating
                   rating={tour.rating}
-                  reviewCount={tour.reviewCount}
+                  reviewCount={tour.rating_count}
                   style={[$starRating, { marginTop: spacing.sm }]}
                 />
               </View>
@@ -301,7 +301,7 @@ export function TourDetailScreen() {
                 <View style={[$tourStats, { marginTop: spacing.md, marginBottom: spacing.md }]}>
                   <StatRow
                     icon={<Clock size={20} color={colors.textDim} />}
-                    text={`${tour.durationMin} ${translate("tourDetailScreen:minutes")}`}
+                    text={tour.language.toUpperCase()}
                   />
 
                   <StatRow

@@ -1,7 +1,7 @@
 import { Pressable, View, type ViewStyle, type TextStyle, type ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
 
-import { Tour } from "@/models/types"
+import type { Tables } from "@/services/supabase/db.types"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -17,18 +17,9 @@ const TOUR_CARD_WIDTH = 240
 type TourCardVariant = "horizontal" | "vertical"
 
 interface TourCardProps {
-  tour: Tour
+  tour: Tables<"tours">
   variant?: TourCardVariant
   basePath?: BasePathTabs
-}
-
-const formatDuration = (minutes: number): string => {
-  const hours = Math.floor(minutes / 60)
-  const mins = minutes % 60
-  if (hours > 0) {
-    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
-  }
-  return `${mins} minutes`
 }
 
 export function TourCard({
@@ -53,8 +44,11 @@ export function TourCard({
   }
 
   const visitedCount = getVisitedCount(tour.id)
-  const totalPois = tour.defaultPoiOrder.length
+  // Note: totalPois would need to be passed as prop or fetched separately
+  const totalPois = 0 // TODO: fetch from POIs query
   const progress = totalPois > 0 ? (visitedCount / totalPois) * 100 : 0
+
+  const coverImage = tour.images?.[0] || null
 
   if (variant === "horizontal") {
     return (
@@ -63,41 +57,22 @@ export function TourCard({
         style={themed($verticalContainer)}
       >
         <View style={$verticalImageContainer}>
-          {tour.coverUrl && <AutoImage source={{ uri: tour.coverUrl }} style={$verticalImage} />}
+          {coverImage && <AutoImage source={{ uri: coverImage }} style={$verticalImage} />}
           <PressableHeart isFavorite={isFavorite} onPress={handleFavoritePress} />
         </View>
         <View style={$verticalContent}>
-          <Text text={tour.title} weight="semiBold" size="md" numberOfLines={1} />
-          <Text text={formatDuration(tour.durationMin)} size="xxs" style={$durationText} />
-          <StarRating rating={tour.rating} reviewCount={tour.reviewCount} style={$starRating} />
-          {!tour.purchased && tour.price && (
-            <View style={$priceContainer}>
-              <Text
-                text={`${tour.price.toFixed(2)} EUR`}
-                size="sm"
-                weight="semiBold"
-                style={[themed($primaryColor), !tour.premium && themed($priceDiscounted)]}
-              />
-              {!tour.premium && (
-                <Text
-                  tx="tourCard:free"
-                  size="sm"
-                  weight="semiBold"
-                  style={themed($primaryColor)}
-                />
-              )}
-            </View>
-          )}
-          {tour.purchasedAt && (
-            <Text
-              tx="tourCard:purchasedOn"
-              txOptions={{ date: new Date(tour.purchasedAt).toLocaleDateString() }}
-              size="xxs"
-              style={$purchasedText}
-            />
-          )}
+          <Text
+            text={tour.name}
+            weight="semiBold"
+            size="sm"
+            style={themed($tourName)}
+            numberOfLines={3}
+          />
+          {/* TODO: Add duration when available in schema */}
+          <Text text={tour.language.toUpperCase()} size="xxs" style={$durationText} />
+          <StarRating rating={tour.rating} reviewCount={tour.rating_count} style={$starRating} />
 
-          {progress > 0 && (
+          {progress > 0 && totalPois > 0 && (
             <View style={$progressContainer}>
               <View style={themed($progressBar)}>
                 <View
@@ -131,9 +106,9 @@ export function TourCard({
       ]}
     >
       <View style={$imageContainer}>
-        {tour.coverUrl && (
+        {coverImage && (
           <AutoImage
-            source={{ uri: tour.coverUrl }}
+            source={{ uri: coverImage }}
             maxWidth={TOUR_CARD_WIDTH}
             maxHeight={140}
             style={$image}
@@ -142,29 +117,17 @@ export function TourCard({
         <PressableHeart isFavorite={isFavorite} onPress={handleFavoritePress} />
       </View>
       <View style={$content}>
-        <Text text={tour.title} weight="semiBold" size="md" numberOfLines={1} />
-        <Text text={formatDuration(tour.durationMin)} size="xxs" style={$durationText} />
-        <StarRating rating={tour.rating} reviewCount={tour.reviewCount} style={$starRating} />
-        {!tour.purchased && tour.price && (
-          <View style={$priceContainer}>
-            <Text
-              text={`${tour.price.toFixed(2)} EUR`}
-              size="sm"
-              weight="semiBold"
-              style={[themed($primaryColor), !tour.premium && themed($priceDiscounted)]}
-            />
-            {!tour.premium && (
-              <Text text={"Free"} size="sm" weight="semiBold" style={themed($primaryColor)} />
-            )}
-          </View>
-        )}
-        {tour.purchasedAt && (
-          <Text
-            text={`Purchased on ${new Date(tour.purchasedAt).toLocaleDateString()}`}
-            size="xxs"
-            style={$purchasedText}
-          />
-        )}
+        <Text
+          text={tour.name}
+          weight="semiBold"
+          size="sm"
+          style={themed($tourName)}
+          numberOfLines={3}
+        />
+        {/* TODO: Add duration when available in schema */}
+        {/*         <Text text={formatDuration(tour.durationMin)} size="xxs" style={$durationText} />
+         */}
+        <StarRating rating={tour.rating} reviewCount={tour.rating_count} style={$starRating} />
       </View>
     </Pressable>
   )
@@ -200,16 +163,17 @@ const $content: ViewStyle = {
   padding: 12,
 }
 
+const $tourName: ThemedStyle<TextStyle> = (theme) => ({
+  lineHeight: 22,
+  color: theme.colors.text,
+})
+
 const $starRating: ViewStyle = {
   marginTop: 8,
 }
 
 const $durationText: TextStyle = {
   marginLeft: 2,
-}
-
-const $purchasedText: TextStyle = {
-  marginTop: 4,
 }
 
 // Vertical layout styles
@@ -243,17 +207,6 @@ const $verticalImage: ImageStyle = {
 const $verticalContent: ViewStyle = {
   flex: 1,
 }
-
-const $priceContainer: ViewStyle = {
-  alignItems: "center",
-  flexDirection: "row",
-  gap: 4,
-}
-
-const $priceDiscounted: ThemedStyle<TextStyle> = (theme) => ({
-  textDecorationLine: "line-through",
-  color: theme.colors.textDim,
-})
 
 const $progressContainer: ViewStyle = {
   alignItems: "center",

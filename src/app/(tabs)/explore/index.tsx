@@ -9,7 +9,7 @@ import { Text } from "@/components/Text"
 import { TextField } from "@/components/TextField"
 import { TourCard } from "@/components/TourCard"
 import { TxKeyPath } from "@/i18n"
-import { useTourStore } from "@/stores/useTourStore"
+import { useCities, useTours } from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
@@ -20,10 +20,12 @@ export default function ExploreScreen() {
   const router = useRouter()
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
-  const cities = useTourStore((state) => state.cities)
-  const tours = useTourStore((state) => state.tours)
   const [searchQuery, setSearchQuery] = useState("")
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>(null)
+
+  // Fetch data from Supabase using TanStack Query
+  const { data: cities = [], isLoading: citiesLoading } = useCities()
+  const { data: tours = [], isLoading: toursLoading } = useTours()
 
   // FAQ data
   const faqs: Array<{ id: string; questionTx: TxKeyPath; answerTx: TxKeyPath }> = [
@@ -58,21 +60,23 @@ export default function ExploreScreen() {
     setExpandedFaqId(expandedFaqId === faqId ? null : faqId)
   }
 
-  // Get most popular tours (sorted by rating)
-  const popularTours = [...tours].sort((a, b) => b.rating - a.rating).slice(0, 10)
+  // Get most popular tours (sorted by favorite_count)
+  const popularTours = [...tours].sort((a, b) => b.favorite_count - a.favorite_count).slice(0, 10)
 
   // Filter cities and tours based on search
   const filteredCities = cities.filter(
     (city) =>
-      city.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      city.canonical_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       city.country.toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
   const filteredTours = tours.filter(
     (tour) =>
-      tour.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      tour.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       tour.summary?.toLowerCase().includes(searchQuery.toLowerCase()),
   )
+
+  const isLoading = citiesLoading || toursLoading
 
   return (
     <Screen preset="scroll" style={themed($screen)}>
@@ -80,6 +84,13 @@ export default function ExploreScreen() {
       <View style={[themed($header), { paddingHorizontal: spacing.md, paddingTop: spacing.md }]}>
         <Text tx="exploreScreen:brandName" weight="bold" size="xl" style={themed($primaryText)} />
       </View>
+
+      {/** TODO: Use skeleton loader when loading */}
+      {isLoading && (
+        <View style={{ padding: spacing.lg }}>
+          <Text text="Loading..." style={themed($textDimColor)} />
+        </View>
+      )}
 
       {/* Tagline */}
       <View style={themed($tagline)}>
@@ -197,7 +208,7 @@ export default function ExploreScreen() {
                   onPress={() => router.push(`/(tabs)/explore/city/${city.id}`)}
                   style={themed($searchItem)}
                 >
-                  <Text text={city.name} size="md" />
+                  <Text text={city.canonical_name} size="md" />
                 </Pressable>
               ))}
             </View>
@@ -216,7 +227,7 @@ export default function ExploreScreen() {
                   onPress={() => router.push(`/(tabs)/explore/tour/${tour.id}`)}
                   style={themed($searchItem)}
                 >
-                  <Text text={tour.title} size="md" />
+                  <Text text={tour.name} size="md" />
                 </Pressable>
               ))}
             </View>

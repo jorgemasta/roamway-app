@@ -53,7 +53,7 @@ const en = {
         "Yes! Most tours support multiple languages. Select your preferred language when starting a tour. Available languages vary by tour.",
       question4: "What is the difference between free and premium tours?",
       answer4:
-        "Free tours give you access to basic content. Premium tours include exclusive content, detailed historical context, and additional points of interest. You can upgrade to premium within the app.",
+        "Free tours are available to everyone. Premium tours require a subscription and include exclusive content, detailed historical context, and additional points of interest. Subscribe to access all premium content.",
       question5: "Can I pause and resume a tour?",
       answer5:
         "Absolutely! You can pause at any time and resume later. Your progress is automatically saved, so you can continue from where you left off.",
@@ -83,7 +83,8 @@ const en = {
     stops: "stops",
     visited: "visited",
     playTour: "Play Tour",
-    buyNow: "Buy Now",
+    subscribe: "Subscribe",
+    premiumContent: "Premium Content",
     pointsOfInterest: "Points of Interest",
     tourRoute: "Tour route",
     back: "Back",
@@ -102,10 +103,10 @@ const en = {
     emptyState: "Tap the heart icon on any tour to add it to your favorites",
   },
   purchasedScreen: {
-    title: "Purchased",
-    noPurchased: "No purchased tours",
+    title: "Premium",
+    noPremium: "No premium tours available",
     emptyState:
-      "Premium tours you purchase will appear here. Start exploring to discover premium content!",
+      "Subscribe to access premium tours with exclusive content. Start exploring to discover premium content!",
   },
   cityDetailScreen: {
     cityNotFound: "City not found",
@@ -114,12 +115,13 @@ const en = {
   },
   tourCard: {
     free: "Free",
-    purchasedOn: "Purchased on {{date}}",
+    premium: "Premium",
+    requiresSubscription: "Requires Subscription",
   },
   tabs: {
     explore: "Explore",
     favorites: "Favorites",
-    purchased: "Purchased",
+    premium: "Premium",
     profile: "Profile",
   },
 }

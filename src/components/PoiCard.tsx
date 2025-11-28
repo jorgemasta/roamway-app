@@ -1,16 +1,16 @@
 import { Pressable, View, type ViewStyle, type TextStyle, ImageStyle } from "react-native"
 
 import { Text } from "@/components/Text"
-import { POI } from "@/models/types"
+import type { Tables } from "@/services/supabase/db.types"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
 import { AutoImage } from "./AutoImage"
 
 interface PoiCardProps {
-  poi: POI
+  poi: Tables<"pois_with_computed">
   index: number
-  onPress: (poi: POI) => void
+  onPress: (poi: Tables<"pois_with_computed">) => void
 }
 
 export function PoiCard({ poi, index, onPress }: PoiCardProps) {
@@ -20,14 +20,14 @@ export function PoiCard({ poi, index, onPress }: PoiCardProps) {
     <View style={themed($poiCard)}>
       <Pressable style={$poiMain} onPress={() => onPress(poi)}>
         <View style={$verticalImageContainer}>
-          {poi.imageUrl && <AutoImage source={{ uri: poi.imageUrl }} style={$verticalImage} />}
+          {poi.image_url && <AutoImage source={{ uri: poi.image_url }} style={$verticalImage} />}
           <View style={themed($poiNumber)}>
             <Text text={String(index + 1)} size="xs" weight="semiBold" />
           </View>
         </View>
         <View style={$poiContent}>
           <View style={$poiTitleRow}>
-            <Text text={poi.title} weight="medium" size="md" numberOfLines={2} style={$poiTitle} />
+            <Text text={poi.title ?? ""} weight="medium" size="md" numberOfLines={2} style={$poiTitle} />
           </View>
 
           {poi.summary && (

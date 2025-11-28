@@ -3,6 +3,78 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      cities: {
+        Row: {
+          canonical_name: string
+          country: string
+          created_at: string
+          id: string
+          image_url: string | null
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          canonical_name: string
+          country: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          canonical_name?: string
+          country?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      city_names: {
+        Row: {
+          city_id: string
+          created_at: string
+          id: string
+          language: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          city_id: string
+          created_at?: string
+          id?: string
+          language: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          id?: string
+          language?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_names_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "city_names_language_fkey"
+            columns: ["language"]
+            isOneToOne: false
+            referencedRelation: "supported_languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       poi_segments: {
         Row: {
           created_at: string
@@ -127,8 +199,7 @@ export type Database = {
       }
       tours: {
         Row: {
-          city: string
-          country: string
+          city_id: string
           created_at: string
           favorite_count: number
           fts: unknown
@@ -137,13 +208,15 @@ export type Database = {
           is_featured: boolean
           language: string
           name: string
+          rating: number
+          rating_count: number
+          requires_subscription: boolean
           summary: string
           tour_group_id: string | null
           updated_at: string
         }
         Insert: {
-          city: string
-          country: string
+          city_id: string
           created_at?: string
           favorite_count?: number
           fts?: unknown
@@ -152,13 +225,15 @@ export type Database = {
           is_featured?: boolean
           language?: string
           name: string
+          rating?: number
+          rating_count?: number
+          requires_subscription?: boolean
           summary: string
           tour_group_id?: string | null
           updated_at?: string
         }
         Update: {
-          city?: string
-          country?: string
+          city_id?: string
           created_at?: string
           favorite_count?: number
           fts?: unknown
@@ -167,11 +242,21 @@ export type Database = {
           is_featured?: boolean
           language?: string
           name?: string
+          rating?: number
+          rating_count?: number
+          requires_subscription?: boolean
           summary?: string
           tour_group_id?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tours_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tours_language_fkey"
             columns: ["language"]
@@ -210,34 +295,82 @@ export type Database = {
           },
         ]
       }
-      user_purchases: {
+      user_ratings: {
         Row: {
+          created_at: string
           id: string
-          purchased_at: string
+          rating: number
           tour_id: string
+          updated_at: string
           user_id: string
         }
         Insert: {
+          created_at?: string
           id?: string
-          purchased_at?: string
+          rating: number
           tour_id: string
+          updated_at?: string
           user_id: string
         }
         Update: {
+          created_at?: string
           id?: string
-          purchased_at?: string
+          rating?: number
           tour_id?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "user_purchases_tour_id_fkey"
+            foreignKeyName: "user_ratings_tour_id_fkey"
             columns: ["tour_id"]
             isOneToOne: false
             referencedRelation: "tours"
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_subscriptions: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          revenue_cat_subscription_id: string
+          revenue_cat_transaction_id: string | null
+          started_at: string
+          status: string
+          synced_from_revenue_cat: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          revenue_cat_subscription_id: string
+          revenue_cat_transaction_id?: string | null
+          started_at?: string
+          status?: string
+          synced_from_revenue_cat?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          revenue_cat_subscription_id?: string
+          revenue_cat_transaction_id?: string | null
+          started_at?: string
+          status?: string
+          synced_from_revenue_cat?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_tour_progress: {
         Row: {
@@ -342,6 +475,8 @@ export type Database = {
           language: string
           name: string
           rank: number
+          rating: number
+          rating_count: number
           summary: string
         }[]
       }

@@ -1,7 +1,7 @@
-import { useEffect, useState, useRef } from "react"
+import { useState, useRef } from "react"
 import { FlatList, View, Alert, type ViewStyle, type TextStyle, ImageStyle } from "react-native"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
-import { Clock, MapPin, Navigation, ShoppingCart } from "lucide-react-native"
+import { MapPin, Navigation, CreditCard } from "lucide-react-native"
 
 import { AutoImage } from "@/components/AutoImage"
 import { Button } from "@/components/Button"
@@ -12,10 +12,14 @@ import { StatRow } from "@/components/StatRow"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
 import { translate } from "@/i18n/translate"
-import { POI } from "@/models/types"
 import { audioPlayer } from "@/services/audioPlayer"
-import { useTourStore } from "@/stores/useTourStore"
-import { useUserProgressStore } from "@/stores/useUserProgressStore"
+import type { Tables } from "@/services/supabase/db.types"
+import {
+  useCityById,
+  usePoisByTourId,
+  useTourById,
+  useToursByCity,
+} from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
@@ -29,26 +33,24 @@ export function TourDetailScreen() {
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
 
-  const getTourById = useTourStore((state) => state.getTourById)
-  const tour = id ? getTourById(id) : undefined
-  const getCityById = useTourStore((state) => state.getCityById)
-  const getPoisByIds = useTourStore((state) => state.getPoisByIds)
-  const getToursByCity = useTourStore((state) => state.getToursByCity)
-  const getCustomPoiOrder = useUserProgressStore((state) => state.getCustomPoiOrder)
+  // Fetch data from Supabase
+  const { data: tour, isLoading: tourLoading } = useTourById(id || "")
+  const { data: pois = [], isLoading: poisLoading } = usePoisByTourId(id || "")
+  const { data: city } = useCityById(tour?.city_id || "")
+  const { data: allToursInCity = [] } = useToursByCity(tour?.city_id || "")
 
-  const [pois, setPois] = useState<POI[]>([])
   const [buyButtonHeight, setBuyButtonHeight] = useState(0)
   const buyButtonRef = useRef<View>(null)
 
-  useEffect(() => {
-    if (tour) {
-      // Get custom order or use default
-      const customOrder = getCustomPoiOrder(tour.id)
-      const order = customOrder || tour.defaultPoiOrder
-      const poisData = getPoisByIds(order)
-      setPois(poisData)
-    }
-  }, [tour, getCustomPoiOrder, getPoisByIds])
+  const isLoading = tourLoading || poisLoading
+
+  if (isLoading) {
+    return (
+      <Screen preset="fixed">
+        <Text text="Loading..." />
+      </Screen>
+    )
+  }
 
   if (!tour) {
     return (
@@ -60,36 +62,24 @@ export function TourDetailScreen() {
 
   const totalPois = pois.length
 
-  // Get city and start location info
-  const city = tour ? getCityById(tour.cityId) : undefined
+  // Get start location info
   const firstPoi = pois[0]
-  const startLocation = firstPoi?.address || city?.name || ""
+  const startLocation = firstPoi?.subtitle || city?.canonical_name || ""
 
   // Get other tours in the same city (excluding current tour)
-  const otherTours = tour ? getToursByCity(tour.cityId).filter((t) => t.id !== tour.id) : []
+  const otherTours = allToursInCity.filter((t) => t.id !== tour.id)
 
-  // Show buy button if tour is not purchased and has a price
-  const showBuyButton = !tour.purchased && tour.price !== undefined
+  // Show subscribe button for premium tours - TODO: Check user subscription status
+  const showSubscribeButton = false // Disabled until subscription system is implemented
+  const requiresSubscription = tour.requires_subscription
 
-  const handlePoiPress = async (poi: POI) => {
-    // Check if premium and locked (POIs inherit premium status from tour)
-    if (tour.premium) {
-      Alert.alert(
-        translate("common:premiumContent"),
-        translate("tourDetailScreen:alerts.premiumSubscriptionRequired"),
-        [
-          { text: translate("common:maybeLater"), style: "cancel" },
-          {
-            text: translate("common:viewPlans"),
-            onPress: () => console.log("Show paywall"),
-          },
-        ],
-      )
-      return
-    }
+  const coverImage = tour.images?.[0] || null
+
+  const handlePoiPress = async (poi: Tables<"pois_with_computed">) => {
+    // TODO: Check if tour requires subscription and user has active subscription
 
     try {
-      await audioPlayer.playTour(tour.id, tour.title, pois, poi.id)
+      await audioPlayer.playTour(tour.id, tour.name, pois, poi.id || "")
       // Open full player modal after starting playback
       router.push("/player")
     } catch {
@@ -100,13 +90,19 @@ export function TourDetailScreen() {
     }
   }
 
-  const handleBuyNow = () => {
-    // TODO: Implement purchase flow
-    console.log("Buy now pressed for tour:", tour.id)
-    Alert.alert(translate("common:success"), "Purchase flow will be implemented here")
+  const handleSubscribe = () => {
+    // TODO: Implement subscription flow
+    console.log("Subscribe pressed for premium tour:", tour.id)
+    Alert.alert(translate("common:success"), "Subscription flow will be implemented here")
   }
 
-  const renderPoiItem = ({ item, index }: { item: POI; index: number }) => {
+  const renderPoiItem = ({
+    item,
+    index,
+  }: {
+    item: Tables<"pois_with_computed">
+    index: number
+  }) => {
     return <PoiCard poi={item} index={index} onPress={handlePoiPress} />
   }
 
@@ -115,7 +111,7 @@ export function TourDetailScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: tour.title,
+          title: tour.name,
           headerBackTitle: translate("tourDetailScreen:back"),
           headerBackButtonDisplayMode: "minimal",
           headerStyle: {
@@ -131,13 +127,13 @@ export function TourDetailScreen() {
         <FlatList
           data={pois}
           renderItem={renderPoiItem}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item.id || ""}
           contentContainerStyle={[
             $listContent,
             {
               paddingHorizontal: spacing.md,
             },
-            showBuyButton && {
+            showSubscribeButton && {
               paddingBottom: buyButtonHeight + spacing.xxl,
             },
           ]}
@@ -154,8 +150,8 @@ export function TourDetailScreen() {
                   },
                 ]}
               >
-                {tour.coverUrl && <AutoImage source={tour.coverUrl} style={themed($coverImage)} />}
-                <Text text={tour.title} weight="bold" size="xl" style={$tourTitle} />
+                {coverImage && <AutoImage source={coverImage} style={themed($coverImage)} />}
+                <Text text={tour.name} weight="bold" size="xl" style={$tourTitle} />
                 {tour.summary && (
                   <Text
                     text={tour.summary}
@@ -166,16 +162,17 @@ export function TourDetailScreen() {
 
                 <StarRating
                   rating={tour.rating}
-                  reviewCount={tour.reviewCount}
+                  reviewCount={tour.rating_count}
                   style={{ marginTop: spacing.sm }}
                 />
               </View>
 
               <View style={themed($tourStats)}>
-                <StatRow
+                {/* TODO: Add duration when available in schema */}
+                {/* <StatRow
                   icon={<Clock size={20} color={colors.textDim} />}
                   text={`${tour.durationMin} ${translate("tourDetailScreen:minutes")}`}
-                />
+                /> */}
 
                 <StatRow
                   icon={<Navigation size={20} color={colors.textDim} />}
@@ -207,7 +204,7 @@ export function TourDetailScreen() {
               <View style={{ marginTop: spacing.md }}>
                 <Text
                   tx="tourDetailScreen:otherToursInCity"
-                  txOptions={{ city: city?.name || "" }}
+                  txOptions={{ city: city?.canonical_name || "" }}
                   weight="semiBold"
                   size="md"
                   style={[$sectionTitle, { marginBottom: spacing.md }]}
@@ -227,7 +224,7 @@ export function TourDetailScreen() {
           }
         />
 
-        {showBuyButton && (
+        {showSubscribeButton && requiresSubscription && (
           <View
             ref={buyButtonRef}
             onLayout={(event) => {
@@ -244,35 +241,22 @@ export function TourDetailScreen() {
           >
             <View style={themed($floatingButtonContent)}>
               <View style={$floatingButtonInfo}>
-                <View style={$priceContainer}>
-                  <Text
-                    text={`${tour.price?.toFixed(2) ?? "0.00"} EUR`}
-                    weight={tour.premium ? "bold" : "medium"}
-                    size={tour.premium ? "lg" : "sm"}
-                    style={[
-                      themed($floatingButtonPrice),
-                      !tour.premium && themed($floatingButtonPriceDiscounted),
-                    ]}
-                  />
-                  {!tour.premium && (
-                    <Text
-                      tx="tourCard:free"
-                      size="lg"
-                      weight="bold"
-                      style={themed($floatingButtonPrice)}
-                    />
-                  )}
-                </View>
-                <StarRating rating={tour.rating} reviewCount={tour.reviewCount} />
+                <Text
+                  tx="tourDetailScreen:premiumContent"
+                  weight="semiBold"
+                  size="md"
+                  style={themed($premiumLabel)}
+                />
+                <StarRating rating={tour.rating} reviewCount={tour.rating_count} />
               </View>
               <Button
-                tx="tourDetailScreen:buyNow"
-                onPress={handleBuyNow}
+                tx="tourDetailScreen:subscribe"
+                onPress={handleSubscribe}
                 style={themed($floatingButton)}
                 textStyle={[$floatingButtonText, themed($primaryTextColor)]}
                 LeftAccessory={(props) => (
                   <View {...props}>
-                    <ShoppingCart size={20} color={colors.palette.neutral100} />
+                    <CreditCard size={20} color={colors.palette.neutral100} />
                   </View>
                 )}
               />
@@ -348,19 +332,8 @@ const $floatingButtonInfo: ViewStyle = {
   flex: 1,
 }
 
-const $priceContainer: ViewStyle = {
-  alignItems: "baseline",
-  flexDirection: "row",
-  gap: 4,
-}
-
-const $floatingButtonPrice: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.textDim,
-})
-
-const $floatingButtonPriceDiscounted: ThemedStyle<TextStyle> = (theme) => ({
-  textDecorationLine: "line-through",
-  color: theme.colors.textDim,
+const $premiumLabel: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.text,
 })
 
 const $floatingButton: ThemedStyle<ViewStyle> = (theme) => ({

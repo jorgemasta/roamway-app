@@ -56,7 +56,7 @@ const fr: Translations = {
         "Oui ! La plupart des visites prennent en charge plusieurs langues. Sélectionnez votre langue préférée lors du démarrage d'une visite. Les langues disponibles varient selon la visite.",
       question4: "Quelle est la différence entre les visites gratuites et premium ?",
       answer4:
-        "Les visites gratuites vous donnent accès au contenu de base. Les visites premium incluent du contenu exclusif, un contexte historique détaillé et des points d'intérêt supplémentaires. Vous pouvez passer à premium dans l'application.",
+        "Les visites gratuites sont disponibles pour tous. Les visites premium nécessitent un abonnement et incluent du contenu exclusif, un contexte historique détaillé et des points d'intérêt supplémentaires. Abonnez-vous pour accéder à tout le contenu premium.",
       question5: "Puis-je mettre en pause et reprendre une visite ?",
       answer5:
         "Absolument ! Vous pouvez mettre en pause à tout moment et reprendre plus tard. Votre progression est automatiquement enregistrée, vous pouvez donc continuer là où vous vous êtes arrêté.",
@@ -86,7 +86,8 @@ const fr: Translations = {
     stops: "arrêts",
     visited: "visité",
     playTour: "Lancer la visite",
-    buyNow: "Acheter maintenant",
+    subscribe: "S'abonner",
+    premiumContent: "Contenu Premium",
     pointsOfInterest: "Points d'intérêt",
     tourRoute: "Itinéraire du tour",
     back: "Retour",
@@ -105,10 +106,10 @@ const fr: Translations = {
     emptyState: "Appuyez sur l'icône cœur sur n'importe quelle visite pour l'ajouter à vos favoris",
   },
   purchasedScreen: {
-    title: "Achetés",
-    noPurchased: "Aucune visite achetée",
+    title: "Premium",
+    noPremium: "Aucune visite premium disponible",
     emptyState:
-      "Les visites premium que vous achetez apparaîtront ici. Commencez à explorer pour découvrir du contenu premium !",
+      "Abonnez-vous pour accéder aux visites premium avec du contenu exclusif. Commencez à explorer pour découvrir du contenu premium !",
   },
   cityDetailScreen: {
     cityNotFound: "Ville non trouvée",
@@ -117,12 +118,13 @@ const fr: Translations = {
   },
   tourCard: {
     free: "Gratuit",
-    purchasedOn: "Acheté le {{date}}",
+    premium: "Premium",
+    requiresSubscription: "Nécessite un Abonnement",
   },
   tabs: {
     explore: "Explorer",
     favorites: "Favoris",
-    purchased: "Achetés",
+    premium: "Premium",
     profile: "Profil",
   },
 }

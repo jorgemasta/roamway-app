@@ -8,7 +8,6 @@ import { Progress } from "@/components/Progress"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { audioPlayer } from "@/services/audioPlayer"
-import { useTourStore } from "@/stores/useTourStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
@@ -26,15 +25,10 @@ export default function PlayerScreen() {
 
   const durationSec = duration
 
-  // Get current POI ID from active track (track IDs match POI IDs)
-  const currentPoiId = activeTrack?.id as string | undefined
-
-  const getPoiById = useTourStore((state) => state.getPoiById)
-  const getTourById = useTourStore((state) => state.getTourById)
-
-  // Derive POI and Tour from active track
-  const poi = currentPoiId ? getPoiById(currentPoiId) : null
-  const tour = poi ? getTourById(poi.tourId) : null
+  // Get data from track metadata (passed when playTour is called)
+  const poiTitle = activeTrack?.title || ""
+  const tourTitle = activeTrack?.album || "" // Using album field for tour name
+  const poiImageUrl = activeTrack?.artwork as string | undefined
 
   const handleTogglePlayback = async () => {
     await audioPlayer.togglePlayback()
@@ -53,7 +47,7 @@ export default function PlayerScreen() {
   }
 
   // Don't render if no track data (hooks will populate quickly)
-  if (!activeTrack || !poi || !tour) {
+  if (!activeTrack) {
     return null
   }
 
@@ -72,12 +66,12 @@ export default function PlayerScreen() {
 
         {/* POI Image/Artwork */}
         <View style={themed($imageContainer)}>
-          {poi.imageUrl ? (
-            <AutoImage source={{ uri: poi.imageUrl }} style={themed($image)} resizeMode="cover" />
+          {poiImageUrl ? (
+            <AutoImage source={{ uri: poiImageUrl }} style={themed($image)} resizeMode="cover" />
           ) : (
             <View style={themed($imagePlaceholder)}>
               <Text
-                text={poi.title.charAt(0)}
+                text={poiTitle.charAt(0)}
                 size="xxl"
                 weight="bold"
                 style={themed($placeholderText)}
@@ -92,13 +86,13 @@ export default function PlayerScreen() {
         {/* Title and Tour */}
         <View style={$titleSection}>
           <Text
-            text={poi.title}
+            text={poiTitle}
             weight="medium"
             size="lg"
             numberOfLines={3}
             style={themed($title)}
           />
-          <Text text={tour.title} size="sm" numberOfLines={1} style={themed($tourTitle)} />
+          <Text text={tourTitle} size="sm" numberOfLines={1} style={themed($tourTitle)} />
         </View>
 
         {/* Progress Bar */}

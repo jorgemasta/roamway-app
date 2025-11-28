@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useActiveTrack, useProgress } from "react-native-track-player"
 
 import { audioPlayer } from "@/services/audioPlayer"
-import { useTourStore } from "@/stores/useTourStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
@@ -36,14 +35,12 @@ export default function MiniPlayer() {
   // Get current POI ID from active track (track IDs match POI IDs)
   const currentPoiId = activeTrack?.id as string | undefined
 
-  const getPoiById = useTourStore((state) => state.getPoiById)
-  const getTourById = useTourStore((state) => state.getTourById)
-
   const slideAnim = useRef(new Animated.Value(0)).current
 
-  // Derive POI and Tour from active track
-  const poi = currentPoiId ? getPoiById(currentPoiId) : null
-  const tour = poi ? getTourById(poi.tourId) : null
+  // Get data from track metadata (passed when playTour is called)
+  const poiTitle = activeTrack?.title || ""
+  const tourTitle = activeTrack?.album || "" // Using album field for tour name
+  const poiImageUrl = activeTrack?.artwork as string | undefined
 
   // Show mini player when there's an active track
   const isMiniPlayerVisible = !!activeTrack
@@ -68,7 +65,7 @@ export default function MiniPlayer() {
   }
 
   // Don't render if not visible
-  if (!isMiniPlayerVisible || !currentPoiId || !poi || !tour) {
+  if (!isMiniPlayerVisible || !currentPoiId) {
     return null
   }
 
@@ -104,8 +101,8 @@ export default function MiniPlayer() {
       <Pressable onPress={handlePress} style={$content}>
         {/* Thumbnail/Image */}
         <View style={themed($thumbnail)}>
-          {poi.imageUrl ? (
-            <AutoImage source={{ uri: poi.imageUrl }} style={themed($thumbnail)} />
+          {poiImageUrl ? (
+            <AutoImage source={{ uri: poiImageUrl }} style={themed($thumbnail)} />
           ) : (
             <View style={themed($thumbnailIcon)} />
           )}
@@ -113,8 +110,8 @@ export default function MiniPlayer() {
 
         {/* Info */}
         <View style={$info}>
-          <Text text={poi.title} weight="semiBold" size="md" numberOfLines={1} />
-          <Text text={tour.title} size="xs" numberOfLines={1} />
+          <Text text={poiTitle} weight="semiBold" size="md" numberOfLines={1} />
+          <Text text={tourTitle} size="xs" numberOfLines={1} />
         </View>
 
         {/* Controls */}

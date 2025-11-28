@@ -5,8 +5,8 @@ import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
 import { translate } from "@/i18n/translate"
-import { Tour } from "@/models/types"
-import { useTourStore } from "@/stores/useTourStore"
+import type { Tables } from "@/services/supabase/db.types"
+import { useCityById, useToursByCity } from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
@@ -19,11 +19,18 @@ export function CityDetailScreen() {
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
 
-  const getCityById = useTourStore((state) => state.getCityById)
-  const getToursByCity = useTourStore((state) => state.getToursByCity)
+  const { data: city, isLoading: cityLoading } = useCityById(id || "")
+  const { data: tours = [], isLoading: toursLoading } = useToursByCity(id || "")
 
-  const city = id ? getCityById(id) : undefined
-  const tours = id ? getToursByCity(id) : []
+  const isLoading = cityLoading || toursLoading
+
+  if (isLoading) {
+    return (
+      <Screen preset="fixed">
+        <Text text="Loading..." />
+      </Screen>
+    )
+  }
 
   if (!city) {
     return (
@@ -33,7 +40,7 @@ export function CityDetailScreen() {
     )
   }
 
-  const renderTourItem = ({ item }: { item: Tour }) => {
+  const renderTourItem = ({ item }: { item: Tables<"tours"> }) => {
     return <TourCard tour={item} variant="horizontal" />
   }
 
@@ -42,7 +49,7 @@ export function CityDetailScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: city.name,
+          title: city.canonical_name,
           headerBackTitle: translate("cityDetailScreen:cities"),
           headerBackButtonDisplayMode: "minimal",
           headerStyle: {
@@ -66,7 +73,7 @@ export function CityDetailScreen() {
               <Text
                 text={translate("cityDetailScreen:tours", {
                   count: tours.length,
-                  cityName: city.name,
+                  cityName: city.canonical_name,
                 })}
                 size="xs"
                 style={themed($sectionTitle)}

@@ -1,7 +1,32 @@
 import { create } from "zustand"
 import { persist, createJSONStorage } from "zustand/middleware"
-import { UserProgress, TourProgress, AppSettings, PlaybackSpeed } from "@/models/types"
 import { save, load, remove } from "@/utils/storage"
+
+/**
+ * Local user progress types (not related to database schema)
+ */
+export interface UserProgress {
+  [tourId: string]: TourProgress | string[] | undefined
+  favoriteTourIds?: string[] // List of favorite tour IDs
+}
+
+export interface TourProgress {
+  visitedPoiIds: string[] // POIs marked as visited
+  localOrderPoiIds?: string[] // Custom user-defined order (overrides defaultPoiOrder)
+  lastPlayedPoiId?: string // Last POI that was playing
+  lastPositionSecByPoi?: Record<string, number> // Playback position per POI
+  downloaded?: boolean // Whether this tour is downloaded for offline
+}
+
+export interface AppSettings {
+  language: "en" | "es"
+  defaultPlaybackSpeed: PlaybackSpeed
+  autoAdvanceToNext: boolean // Auto-play next POI when current finishes
+  downloadQuality: "standard" | "high"
+  theme: "light" | "dark" | "auto"
+}
+
+export type PlaybackSpeed = 1.0 | 1.25 | 1.5 | 2.0
 
 interface UserProgressStore {
   progress: UserProgress

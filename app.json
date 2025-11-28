@@ -1,5 +1,5 @@
 {
-  "name": "roamway-app",
+  "name": "Roamway",
   "slug": "roamway-app",
   "scheme": "roamway-app",
   "version": "1.0.0",
@@ -19,13 +19,18 @@
     "package": "com.roamwayapp",
     "adaptiveIcon": {
       "foregroundImage": "./assets/images/app-icon-android-adaptive-foreground.png",
+      "monochromeImage": "./assets/images/app-icon-android-adaptive-monochrome.png",
       "backgroundImage": "./assets/images/app-icon-android-adaptive-background.png"
     },
     "allowBackup": false,
     "edgeToEdgeEnabled": true
   },
   "ios": {
-    "icon": "./assets/images/app-icon-ios.png",
+    "icon": {
+      "light": "./assets/images/app-icon-ios-light.png",
+      "dark": "./assets/images/app-icon-ios-dark.png",
+      "tinted": "./assets/images/app-icon-ios-tinted.png"
+    },
     "supportsTablet": true,
     "bundleIdentifier": "com.roamwayapp",
     "privacyManifests": {

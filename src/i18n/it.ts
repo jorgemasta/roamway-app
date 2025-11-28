@@ -56,7 +56,7 @@ const it: Translations = {
         "Sì! La maggior parte dei tour supporta più lingue. Seleziona la tua lingua preferita quando inizi un tour. Le lingue disponibili variano a seconda del tour.",
       question4: "Qual è la differenza tra tour gratuiti e premium?",
       answer4:
-        "I tour gratuiti ti danno accesso a contenuti di base. I tour premium includono contenuti esclusivi, contesto storico dettagliato e punti di interesse aggiuntivi. Puoi passare a premium all'interno dell'app.",
+        "I tour gratuiti sono disponibili per tutti. I tour premium richiedono un abbonamento e includono contenuti esclusivi, contesto storico dettagliato e punti di interesse aggiuntivi. Abbonati per accedere a tutti i contenuti premium.",
       question5: "Posso mettere in pausa e riprendere un tour?",
       answer5:
         "Assolutamente! Puoi mettere in pausa in qualsiasi momento e riprendere più tardi. I tuoi progressi vengono salvati automaticamente, quindi puoi continuare da dove ti sei fermato.",
@@ -86,7 +86,8 @@ const it: Translations = {
     stops: "fermate",
     visited: "visitato",
     playTour: "Riproduci Tour",
-    buyNow: "Acquista ora",
+    subscribe: "Abbonati",
+    premiumContent: "Contenuto Premium",
     pointsOfInterest: "Punti di interesse",
     tourRoute: "Percorso del tour",
     back: "Indietro",
@@ -105,10 +106,10 @@ const it: Translations = {
     emptyState: "Tocca l'icona del cuore su qualsiasi tour per aggiungerlo ai tuoi preferiti",
   },
   purchasedScreen: {
-    title: "Acquistati",
-    noPurchased: "Nessun tour acquistato",
+    title: "Premium",
+    noPremium: "Nessun tour premium disponibile",
     emptyState:
-      "I tour premium che acquisti appariranno qui. Inizia a esplorare per scoprire contenuti premium!",
+      "Abbonati per accedere ai tour premium con contenuti esclusivi. Inizia a esplorare per scoprire contenuti premium!",
   },
   cityDetailScreen: {
     cityNotFound: "Città non trovata",
@@ -117,12 +118,13 @@ const it: Translations = {
   },
   tourCard: {
     free: "Gratis",
-    purchasedOn: "Acquistato il {{date}}",
+    premium: "Premium",
+    requiresSubscription: "Richiede Abbonamento",
   },
   tabs: {
     explore: "Esplora",
     favorites: "Preferiti",
-    purchased: "Acquistati",
+    premium: "Premium",
     profile: "Profilo",
   },
 }

@@ -4,28 +4,42 @@ import { EmptyState } from "@/components/EmptyState"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
-import { Tour } from "@/models/types"
-import { useTourStore } from "@/stores/useTourStore"
+import type { Tables } from "@/services/supabase/db.types"
+import { useTours } from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
 /**
- * Purchased Screen - Shows user's purchased/premium tours
+ * Premium Screen - Shows premium/subscription-based tours
  */
-export default function PurchasedScreen() {
+export default function PremiumScreen() {
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
-  const { tours } = useTourStore()
+  const { data: tours = [], isLoading } = useTours()
 
-  // Filter only premium tours (these are the paid tours)
-  // TODO: This should be replaced with actual purchased tours from user store
-  const purchasedTours = tours.filter((tour) => tour.purchased)
+  // Filter tours that require subscription
+  const premiumTours = tours.filter((tour) => tour.requires_subscription)
 
-  const renderTourItem = ({ item }: { item: Tour }) => {
+  const renderTourItem = ({ item }: { item: Tables<"tours"> }) => {
     return <TourCard tour={item} variant="horizontal" />
   }
 
-  if (purchasedTours.length === 0) {
+  if (isLoading) {
+    return (
+      <Screen preset="fixed">
+        <View
+          style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}
+        >
+          <Text tx="purchasedScreen:title" weight="bold" size="xxl" />
+        </View>
+        <View style={{ padding: spacing.lg }}>
+          <Text text="Loading..." />
+        </View>
+      </Screen>
+    )
+  }
+
+  if (premiumTours.length === 0) {
     return (
       <Screen preset="fixed">
         <View
@@ -34,8 +48,8 @@ export default function PurchasedScreen() {
           <Text tx="purchasedScreen:title" weight="bold" size="xxl" />
         </View>
         <EmptyState
-          headingTx="favoritesScreen:noFavorites"
-          contentTx="favoritesScreen:emptyState"
+          headingTx="purchasedScreen:noPremium"
+          contentTx="purchasedScreen:emptyState"
           style={themed($emptyState)}
           preset="noButton"
         />
@@ -49,7 +63,7 @@ export default function PurchasedScreen() {
         <Text tx="purchasedScreen:title" weight="bold" size="xl" />
       </View>
       <FlatList
-        data={purchasedTours}
+        data={premiumTours}
         renderItem={renderTourItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[$listContent, { padding: spacing.md }]}
@@ -71,3 +85,4 @@ const $emptyState: ThemedStyle<ViewStyle> = (theme) => ({
   paddingHorizontal: theme.spacing.md,
   paddingTop: theme.spacing.xxl,
 })
+

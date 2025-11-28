@@ -2,7 +2,7 @@ import { Pressable, View, type ViewStyle, type ImageStyle, type TextStyle } from
 import { useRouter } from "expo-router"
 
 import { AutoImage } from "@/components/AutoImage"
-import { City } from "@/models/types"
+import type { Tables } from "@/services/supabase/db.types"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
@@ -12,7 +12,7 @@ const CITY_CARD_WIDTH = 180
 const CITY_CARD_HEIGHT = 240
 
 interface CityCardProps {
-  city: City
+  city: Tables<"cities">
 }
 
 export function CityCard({ city }: CityCardProps) {
@@ -30,10 +30,10 @@ export function CityCard({ city }: CityCardProps) {
         },
       ]}
     >
-      {city.coverUrl ? (
+      {city.image_url ? (
         <View style={themed($imageContainer)}>
           <AutoImage
-            source={{ uri: city.coverUrl }}
+            source={{ uri: city.image_url }}
             style={$image}
             maxWidth={CITY_CARD_WIDTH}
             maxHeight={CITY_CARD_HEIGHT}
@@ -41,7 +41,7 @@ export function CityCard({ city }: CityCardProps) {
           />
           <View style={themed($labelContainer)}>
             <Text
-              text={city.name.toUpperCase()}
+              text={city.canonical_name.toUpperCase()}
               style={[$labelText, themed($labelTextColor)]}
               weight="bold"
               size="sm"
@@ -50,7 +50,7 @@ export function CityCard({ city }: CityCardProps) {
         </View>
       ) : (
         <View style={themed($placeholder)}>
-          <Text text={city.name} weight="bold" />
+          <Text text={city.canonical_name} weight="bold" />
         </View>
       )}
     </Pressable>

@@ -1,6 +1,6 @@
 import { View, ViewStyle } from "react-native"
 import { Tabs } from "expo-router"
-import { Compass, Heart, ShoppingBag, User } from "lucide-react-native"
+import { Compass, Crown, Heart, User } from "lucide-react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import MiniPlayer from "@/components/MiniPlayer"
@@ -49,10 +49,10 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="purchased"
+          name="premium"
           options={{
-            title: translate("tabs:purchased"),
-            tabBarIcon: ({ color, size }) => <ShoppingBag color={color} size={size} />,
+            title: translate("tabs:premium"),
+            tabBarIcon: ({ color, size }) => <Crown color={color} size={size} />,
           }}
         />
         <Tabs.Screen

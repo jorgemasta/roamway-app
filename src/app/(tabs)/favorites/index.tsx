@@ -1,13 +1,11 @@
-import { FlatList, View, Pressable, type ViewStyle, type TextStyle } from "react-native"
-import { useRouter } from "expo-router"
-import { Heart, MapPin, Clock } from "lucide-react-native"
+import { FlatList, View, type ViewStyle } from "react-native"
 
 import { EmptyState } from "@/components/EmptyState"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
-import { Tour } from "@/models/types"
-import { useTourStore } from "@/stores/useTourStore"
+import type { Tables } from "@/services/supabase/db.types"
+import { useTours } from "@/services/supabase/queries"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -16,17 +14,31 @@ import type { ThemedStyle } from "@/theme/types"
  * Favorites Screen - Shows user's favorited tours
  */
 export default function FavoritesScreen() {
-  const router = useRouter()
   const { theme, themed } = useAppTheme()
   const { colors, spacing } = theme
-  const { tours, getCityById } = useTourStore()
+  const { data: tours = [], isLoading } = useTours()
   const isFavorite = useUserProgressStore((state) => state.isFavorite)
 
   // Get favorite tours
   const favoriteTours = tours.filter((tour) => isFavorite(tour.id))
 
-  const renderTourItem = ({ item }: { item: Tour }) => {
+  const renderTourItem = ({ item }: { item: Tables<"tours"> }) => {
     return <TourCard tour={item} variant="horizontal" />
+  }
+
+  if (isLoading) {
+    return (
+      <Screen preset="fixed">
+        <View
+          style={[themed($header), { padding: spacing.lg, borderBottomColor: colors.separator }]}
+        >
+          <Text tx="favoritesScreen:title" weight="bold" size="xxl" />
+        </View>
+        <View style={{ padding: spacing.lg }}>
+          <Text text="Loading..." />
+        </View>
+      </Screen>
+    )
   }
 
   if (favoriteTours.length === 0) {

@@ -56,7 +56,7 @@ const de: Translations = {
         "Ja! Die meisten Touren unterstützen mehrere Sprachen. Wählen Sie Ihre bevorzugte Sprache beim Starten einer Tour. Die verfügbaren Sprachen variieren je nach Tour.",
       question4: "Was ist der Unterschied zwischen kostenlosen und Premium-Touren?",
       answer4:
-        "Kostenlose Touren geben Ihnen Zugang zu grundlegenden Inhalten. Premium-Touren enthalten exklusive Inhalte, detaillierten historischen Kontext und zusätzliche Sehenswürdigkeiten. Sie können innerhalb der App auf Premium upgraden.",
+        "Kostenlose Touren sind für alle verfügbar. Premium-Touren erfordern ein Abonnement und enthalten exklusive Inhalte, detaillierten historischen Kontext und zusätzliche Sehenswürdigkeiten. Abonnieren Sie, um Zugang zu allen Premium-Inhalten zu erhalten.",
       question5: "Kann ich eine Tour pausieren und fortsetzen?",
       answer5:
         "Absolut! Sie können jederzeit pausieren und später fortsetzen. Ihr Fortschritt wird automatisch gespeichert, sodass Sie dort weitermachen können, wo Sie aufgehört haben.",
@@ -86,7 +86,8 @@ const de: Translations = {
     stops: "Stopps",
     visited: "besucht",
     playTour: "Tour abspielen",
-    buyNow: "Jetzt kaufen",
+    subscribe: "Abonnieren",
+    premiumContent: "Premium-Inhalt",
     pointsOfInterest: "Sehenswürdigkeiten",
     tourRoute: "Tour-Route",
     back: "Zurück",
@@ -106,10 +107,10 @@ const de: Translations = {
       "Tippen Sie auf das Herzsymbol bei einer Tour, um sie zu Ihren Favoriten hinzuzufügen",
   },
   purchasedScreen: {
-    title: "Gekauft",
-    noPurchased: "Keine gekauften Touren",
+    title: "Premium",
+    noPremium: "Keine Premium-Touren verfügbar",
     emptyState:
-      "Premium-Touren, die Sie kaufen, werden hier angezeigt. Beginnen Sie zu erkunden, um Premium-Inhalte zu entdecken!",
+      "Abonnieren Sie, um Premium-Touren mit exklusiven Inhalten freizuschalten. Beginnen Sie zu erkunden, um Premium-Inhalte zu entdecken!",
   },
   cityDetailScreen: {
     cityNotFound: "Stadt nicht gefunden",
@@ -118,12 +119,13 @@ const de: Translations = {
   },
   tourCard: {
     free: "Kostenlos",
-    purchasedOn: "Gekauft am {{date}}",
+    premium: "Premium",
+    requiresSubscription: "Abonnement erforderlich",
   },
   tabs: {
     explore: "Erkunden",
     favorites: "Favoriten",
-    purchased: "Gekauft",
+    premium: "Premium",
     profile: "Profil",
   },
 }

@@ -1,13 +1,17 @@
 import TrackPlayer, { Track, State, Event } from "react-native-track-player"
 
-import { POI } from "@/models/types"
+import { supabase } from "@/services/supabase/client"
+import type { Tables } from "@/services/supabase/db.types"
 import { setupTrackPlayer } from "@/services/trackPlayer"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
+
+type POI = Tables<"pois_with_computed">
 
 // Constants
 const PROGRESS_SAVE_INTERVAL_SEC = 5
 const RESTART_THRESHOLD_SEC = 3
 const VISITED_THRESHOLD = 0.9
+const SIGNED_URL_EXPIRY_SEC = 3600 // 1 hour
 
 /**
  * Audio Player Service
@@ -17,16 +21,54 @@ export class AudioPlayerService {
   private static lastSavedPositions = new Map<string, number>()
 
   /**
-   * Convert POI to TrackPlayer Track format
+   * Generate signed URL for POI audio file
+   * @param audioPath - Storage path like "{tourId}/{poiId}/audio.mp3"
+   * @returns Signed URL or null if error
    */
-  static poiToTrack(poi: POI, tourTitle: string): Track {
+  static async getAudioSignedUrl(audioPath: string | null): Promise<string | null> {
+    if (!audioPath) {
+      return null
+    }
+
+    console.log("audioPath", audioPath)
+
+    try {
+      const { data, error } = await supabase.storage
+        .from("tour-audio")
+        .createSignedUrl(audioPath, SIGNED_URL_EXPIRY_SEC)
+
+      if (error) {
+        console.error("Error generating signed URL:", error)
+        return null
+      }
+
+      return data.signedUrl
+    } catch (error) {
+      console.error("Failed to generate signed URL:", error)
+      return null
+    }
+  }
+
+  /**
+   * Convert POI to TrackPlayer Track format with signed URL
+   */
+  static async poiToTrack(poi: POI, tourTitle: string): Promise<Track | null> {
+    // Generate signed URL for audio
+    const audioUrl = await this.getAudioSignedUrl(poi.audio_path)
+
+    if (!audioUrl) {
+      console.warn(`No audio URL for POI ${poi.id}`)
+      return null
+    }
+
     return {
-      id: poi.id,
-      url: poi.audioUrl,
-      title: poi.title,
+      id: poi.id || "",
+      url: audioUrl,
+      title: poi.title || "",
       artist: tourTitle,
-      artwork: poi.imageUrl,
-      duration: poi.durationSec,
+      album: tourTitle, // Store tour name in album field for display
+      artwork: poi.image_url || undefined,
+      duration: poi.total_duration || undefined,
     }
   }
 
@@ -37,7 +79,17 @@ export class AudioPlayerService {
     try {
       await setupTrackPlayer()
 
-      const tracks = pois.map((poi) => this.poiToTrack(poi, tourTitle))
+      // Generate signed URLs for all POIs in parallel
+      const trackPromises = pois.map((poi) => this.poiToTrack(poi, tourTitle))
+      const tracksWithNulls = await Promise.all(trackPromises)
+
+      // Filter out POIs without audio
+      const tracks = tracksWithNulls.filter((track): track is Track => track !== null)
+
+      if (tracks.length === 0) {
+        throw new Error("No audio tracks available for this tour")
+      }
+
       const startIndex = startPoiId ? pois.findIndex((poi) => poi.id === startPoiId) : 0
 
       if (startIndex === -1) {
@@ -47,7 +99,7 @@ export class AudioPlayerService {
       await TrackPlayer.reset()
       await TrackPlayer.add(tracks)
 
-      if (startIndex > 0) {
+      if (startIndex > 0 && startIndex < tracks.length) {
         await TrackPlayer.skip(startIndex)
       }
 
@@ -55,7 +107,7 @@ export class AudioPlayerService {
       const progressStore = useUserProgressStore.getState()
       const tourProgress = progressStore.getTourProgress(tourId)
       const startPoi = pois[startIndex]
-      const lastPosition = tourProgress?.lastPositionSecByPoi?.[startPoi.id]
+      const lastPosition = tourProgress?.lastPositionSecByPoi?.[startPoi.id || ""]
 
       if (lastPosition && lastPosition > 0) {
         await TrackPlayer.seekTo(lastPosition)

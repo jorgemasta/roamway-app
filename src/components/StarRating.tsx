@@ -22,7 +22,15 @@ const formatReviewCount = (count?: number): string => {
   return count.toString()
 }
 
-export function StarRating({ rating, reviewCount, style }: StarRatingProps) {
+/**
+ * StarRating component
+ * @param rating - The rating value (0-50)
+ * @param reviewCount - The number of reviews
+ * @param style - The style of the component
+ * @returns The StarRating component
+ */
+export function StarRating({ rating: ratingNoDecimals, reviewCount, style }: StarRatingProps) {
+  const rating = ratingNoDecimals / 10
   const { theme, themed } = useAppTheme()
   const { colors } = theme
   const fullStars = Math.floor(rating)
@@ -64,7 +72,7 @@ export function StarRating({ rating, reviewCount, style }: StarRatingProps) {
         })}
         <Text text={rating.toFixed(1)} size="xs" style={$ratingText} />
       </View>
-      {reviewCount !== undefined && reviewCount > 0 && (
+      {reviewCount !== undefined && reviewCount > 10 && (
         <Text text={`(${formatReviewCount(reviewCount)})`} size="xs" style={themed($reviewCount)} />
       )}
     </View>
@@ -108,4 +116,3 @@ const $ratingText: TextStyle = {
 const $reviewCount: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
 })
-
