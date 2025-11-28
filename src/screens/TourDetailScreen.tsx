@@ -179,7 +179,12 @@ export function TourDetailScreen() {
                 ]}
               >
                 {coverImage && <AutoImage source={coverImage} style={themed($coverImage)} />}
-                <Text text={tour.name} weight="bold" size="xl" style={$tourTitle} />
+                <Text text={tour.name} weight="bold" size="lg" style={$tourTitle} />
+                <StarRating
+                  rating={tour.rating}
+                  reviewCount={tour.rating_count}
+                  style={{ marginTop: spacing.xxs, marginBottom: spacing.sm }}
+                />
                 {tour.summary && (
                   <Text
                     text={tour.summary}
@@ -187,12 +192,6 @@ export function TourDetailScreen() {
                     style={[$tourSummary, themed($textDimColor), { marginTop: spacing.xs }]}
                   />
                 )}
-
-                <StarRating
-                  rating={tour.rating}
-                  reviewCount={tour.rating_count}
-                  style={{ marginTop: spacing.sm }}
-                />
               </View>
 
               <View style={themed($tourStats)}>
@@ -298,25 +297,26 @@ export function TourDetailScreen() {
 
 const $tourHeader: ThemedStyle<ViewStyle> = () => ({
   borderBottomWidth: 1,
-  alignItems: "center",
+  alignItems: "flex-start",
 })
 
 const $coverImage: ThemedStyle<ImageStyle> = (theme) => ({
   height: "auto",
   width: "100%",
-  aspectRatio: 1,
+  aspectRatio: 1.2,
   borderRadius: 12,
   objectFit: "cover",
   marginBottom: theme.spacing.md,
 })
 
 const $tourTitle: TextStyle = {
-  textAlign: "center",
+  textAlign: "left",
+  lineHeight: 28,
 }
 
 const $tourSummary: TextStyle = {
   lineHeight: 20,
-  textAlign: "center",
+  textAlign: "left",
 }
 
 const $tourStats: ThemedStyle<ViewStyle> = (theme) => ({
