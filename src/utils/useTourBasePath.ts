@@ -1,20 +1,19 @@
 import { useSegments } from "expo-router"
 
-type NavigationContext = "explore" | "premium" | "favorites"
+type NavigationContext = "explore" | "favorites"
 
-export type BasePathTabs = "/(tabs)/explore" | "/(tabs)/premium" | "/(tabs)/favorites"
+export type BasePathTabs = "/(tabs)/explore" | "/(tabs)/favorites"
 
 const CONTEXT_MAP: Record<NavigationContext, BasePathTabs> = {
   explore: "/(tabs)/explore",
-  premium: "/(tabs)/premium",
   favorites: "/(tabs)/favorites",
 }
 
-const CONTEXT_SEGMENTS: NavigationContext[] = ["premium", "favorites", "explore"]
+const CONTEXT_SEGMENTS: NavigationContext[] = ["favorites", "explore"]
 
 /**
  * Hook to get the base path for navigation based on current route segments
- * Returns the appropriate base path (explore, premium, or favorites)
+ * Returns the appropriate base path (explore or favorites)
  */
 export function useTourBasePath(): BasePathTabs {
   const segments = useSegments()
