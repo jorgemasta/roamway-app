@@ -49,11 +49,6 @@ export default function ExploreScreen() {
       answerTx: "exploreScreen:faq.answer3",
     },
     {
-      id: "4",
-      questionTx: "exploreScreen:faq.question4",
-      answerTx: "exploreScreen:faq.answer4",
-    },
-    {
       id: "5",
       questionTx: "exploreScreen:faq.question5",
       answerTx: "exploreScreen:faq.answer5",

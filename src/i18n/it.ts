@@ -48,16 +48,13 @@ const it: Translations = {
     faq: {
       question1: "Come funzionano i tour audio?",
       answer1:
-        "I tour audio di Roamway ti guidano attraverso le destinazioni utilizzando la navigazione basata su GPS. Ogni tour include più punti di interesse con commenti audio che si riproducono automaticamente quando arrivi in ogni posizione.",
+        "I tour audio di Roamway ti guidano attraverso le destinazioni. Ogni tour include più punti di interesse con commenti audio.",
       question2: "Ho bisogno di una connessione Internet?",
       answer2:
-        "Puoi scaricare i tour per l'uso offline. Una volta scaricati, i tour funzionano completamente offline, perfetti per viaggiare senza piani dati.",
+        "Sì, è necessaria una connessione Internet per utilizzare i tour.",
       question3: "I tour sono disponibili in più lingue?",
       answer3:
         "Sì! La maggior parte dei tour supporta più lingue. Seleziona la tua lingua preferita quando inizi un tour. Le lingue disponibili variano a seconda del tour.",
-      question4: "Qual è la differenza tra tour gratuiti e premium?",
-      answer4:
-        "I tour gratuiti sono disponibili per tutti. I tour premium richiedono un abbonamento e includono contenuti esclusivi, contesto storico dettagliato e punti di interesse aggiuntivi. Abbonati per accedere a tutti i contenuti premium.",
       question5: "Posso mettere in pausa e riprendere un tour?",
       answer5:
         "Assolutamente! Puoi mettere in pausa in qualsiasi momento e riprendere più tardi. I tuoi progressi vengono salvati automaticamente, quindi puoi continuare da dove ti sei fermato.",

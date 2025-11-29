@@ -48,16 +48,13 @@ const de: Translations = {
     faq: {
       question1: "Wie funktionieren Audioguides?",
       answer1:
-        "Roamway Audioguides führen Sie mit GPS-basierter Navigation durch Reiseziele. Jede Tour umfasst mehrere Sehenswürdigkeiten mit Audiokommentaren, die automatisch abgespielt werden, wenn Sie an jedem Ort ankommen.",
+        "Roamway Audioguides führen Sie durch Reiseziele. Jede Tour umfasst mehrere Sehenswürdigkeiten mit Audiokommentaren.",
       question2: "Benötige ich eine Internetverbindung?",
       answer2:
-        "Sie können Touren für die Offline-Nutzung herunterladen. Einmal heruntergeladen, funktionieren Touren vollständig offline, perfekt für Reisen ohne Datenpläne.",
+        "Ja, eine Internetverbindung ist erforderlich, um die Touren zu nutzen.",
       question3: "Sind die Touren in mehreren Sprachen verfügbar?",
       answer3:
         "Ja! Die meisten Touren unterstützen mehrere Sprachen. Wählen Sie Ihre bevorzugte Sprache beim Starten einer Tour. Die verfügbaren Sprachen variieren je nach Tour.",
-      question4: "Was ist der Unterschied zwischen kostenlosen und Premium-Touren?",
-      answer4:
-        "Kostenlose Touren sind für alle verfügbar. Premium-Touren erfordern ein Abonnement und enthalten exklusive Inhalte, detaillierten historischen Kontext und zusätzliche Sehenswürdigkeiten. Abonnieren Sie, um Zugang zu allen Premium-Inhalten zu erhalten.",
       question5: "Kann ich eine Tour pausieren und fortsetzen?",
       answer5:
         "Absolut! Sie können jederzeit pausieren und später fortsetzen. Ihr Fortschritt wird automatisch gespeichert, sodass Sie dort weitermachen können, wo Sie aufgehört haben.",

@@ -45,16 +45,12 @@ const en = {
     faq: {
       question1: "How do audio tours work?",
       answer1:
-        "Roamway audio tours guide you through destinations using GPS-based navigation. Each tour includes multiple points of interest with audio commentary that plays automatically as you arrive at each location.",
+        "Roamway audio tours guide you through destinations. Each tour includes multiple points of interest with audio commentary.",
       question2: "Do I need an internet connection?",
-      answer2:
-        "You can download tours for offline use. Once downloaded, tours work completely offline, perfect for traveling without data plans.",
+      answer2: "Yes, an internet connection is required to use the tours.",
       question3: "Are the tours available in multiple languages?",
       answer3:
         "Yes! Most tours support multiple languages. Select your preferred language when starting a tour. Available languages vary by tour.",
-      question4: "What is the difference between free and premium tours?",
-      answer4:
-        "Free tours are available to everyone. Premium tours require a subscription and include exclusive content, detailed historical context, and additional points of interest. Subscribe to access all premium content.",
       question5: "Can I pause and resume a tour?",
       answer5:
         "Absolutely! You can pause at any time and resume later. Your progress is automatically saved, so you can continue from where you left off.",

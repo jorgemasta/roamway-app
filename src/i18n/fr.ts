@@ -48,16 +48,12 @@ const fr: Translations = {
     faq: {
       question1: "Comment fonctionnent les visites audio ?",
       answer1:
-        "Les visites audio Roamway vous guident à travers les destinations en utilisant la navigation basée sur GPS. Chaque visite comprend plusieurs points d'intérêt avec des commentaires audio qui se lisent automatiquement lorsque vous arrivez à chaque emplacement.",
+        "Les visites audio Roamway vous guident à travers les destinations. Chaque visite comprend plusieurs points d'intérêt avec des commentaires audio.",
       question2: "Ai-je besoin d'une connexion Internet ?",
-      answer2:
-        "Vous pouvez télécharger des visites pour une utilisation hors ligne. Une fois téléchargées, les visites fonctionnent complètement hors ligne, parfait pour voyager sans forfait de données.",
+      answer2: "Oui, une connexion Internet est requise pour utiliser les visites.",
       question3: "Les visites sont-elles disponibles en plusieurs langues ?",
       answer3:
         "Oui ! La plupart des visites prennent en charge plusieurs langues. Sélectionnez votre langue préférée lors du démarrage d'une visite. Les langues disponibles varient selon la visite.",
-      question4: "Quelle est la différence entre les visites gratuites et premium ?",
-      answer4:
-        "Les visites gratuites sont disponibles pour tous. Les visites premium nécessitent un abonnement et incluent du contenu exclusif, un contexte historique détaillé et des points d'intérêt supplémentaires. Abonnez-vous pour accéder à tout le contenu premium.",
       question5: "Puis-je mettre en pause et reprendre une visite ?",
       answer5:
         "Absolument ! Vous pouvez mettre en pause à tout moment et reprendre plus tard. Votre progression est automatiquement enregistrée, vous pouvez donc continuer là où vous vous êtes arrêté.",
