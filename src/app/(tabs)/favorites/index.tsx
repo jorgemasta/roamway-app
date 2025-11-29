@@ -6,7 +6,7 @@ import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
 import { TourCardSkeleton } from "@/components/TourCard.skeleton"
-import type { Tables } from "@/services/supabase/db.types"
+import type { TourWithTranslation } from "@/services/supabase/queries"
 import { useTours } from "@/services/supabase/queries"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
@@ -27,7 +27,7 @@ export default function FavoritesScreen() {
     return tours.filter((tour) => favoriteSet.has(tour.id))
   }, [tours, favoriteTourIds])
 
-  const renderTourItem = ({ item }: { item: Tables<"tours"> }) => {
+  const renderTourItem = ({ item }: { item: TourWithTranslation }) => {
     return <TourCard tour={item} variant="horizontal" />
   }
 

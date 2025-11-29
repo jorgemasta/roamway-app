@@ -14,7 +14,7 @@ import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
 import { translate } from "@/i18n/translate"
 import { audioPlayer } from "@/services/audioPlayer"
-import type { Tables } from "@/services/supabase/db.types"
+import type { POIWithTranslation, TourWithTranslation } from "@/services/supabase/queries"
 import {
   useCityById,
   usePoisByTourId,
@@ -103,7 +103,7 @@ export function TourDetailScreen() {
 
   const coverImage = tour.images?.[0] || null
 
-  const handlePoiPress = async (poi: Tables<"pois_with_computed">) => {
+  const handlePoiPress = async (poi: POIWithTranslation) => {
     // TODO: Check if tour requires subscription and user has active subscription
 
     try {
@@ -128,7 +128,7 @@ export function TourDetailScreen() {
     item,
     index,
   }: {
-    item: Tables<"pois_with_computed">
+    item: POIWithTranslation
     index: number
   }) => {
     return <PoiCard poi={item} index={index} onPress={handlePoiPress} />

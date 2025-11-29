@@ -1,11 +1,11 @@
 import TrackPlayer, { Track, State, Event } from "react-native-track-player"
 
 import { supabase } from "@/services/supabase/client"
-import type { Tables } from "@/services/supabase/db.types"
+import type { POIWithTranslation } from "@/services/supabase/queries"
 import { setupTrackPlayer } from "@/services/trackPlayer"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 
-type POI = Tables<"pois_with_computed">
+type POI = POIWithTranslation
 
 // Constants
 const PROGRESS_SAVE_INTERVAL_SEC = 5

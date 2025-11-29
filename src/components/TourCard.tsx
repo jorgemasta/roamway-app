@@ -1,7 +1,7 @@
 import { Pressable, View, type ViewStyle, type TextStyle, type ImageStyle } from "react-native"
 import { useRouter } from "expo-router"
 
-import type { Tables } from "@/services/supabase/db.types"
+import type { TourWithTranslation } from "@/services/supabase/queries"
 import { useUserProgressStore } from "@/stores/useUserProgressStore"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -17,7 +17,7 @@ const TOUR_CARD_WIDTH = 240
 type TourCardVariant = "horizontal" | "vertical"
 
 interface TourCardProps {
-  tour: Tables<"tours">
+  tour: TourWithTranslation
   variant?: TourCardVariant
   basePath?: BasePathTabs
 }

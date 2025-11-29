@@ -1,16 +1,16 @@
 import { Pressable, View, type ViewStyle, type TextStyle, ImageStyle } from "react-native"
 
 import { Text } from "@/components/Text"
-import type { Tables } from "@/services/supabase/db.types"
+import type { POIWithTranslation } from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
 import { AutoImage } from "./AutoImage"
 
 interface PoiCardProps {
-  poi: Tables<"pois_with_computed">
+  poi: POIWithTranslation
   index: number
-  onPress: (poi: Tables<"pois_with_computed">) => void
+  onPress: (poi: POIWithTranslation) => void
 }
 
 export function PoiCard({ poi, index, onPress }: PoiCardProps) {

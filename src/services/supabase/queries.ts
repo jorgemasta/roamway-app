@@ -7,6 +7,7 @@
  */
 
 import { useQuery } from "@tanstack/react-query"
+import i18n from "i18next"
 
 import { supabase } from "./client"
 import type { Database, Tables } from "./db.types"
@@ -15,7 +16,30 @@ import { getSupabaseErrorMessage } from "./helpers"
 // Type aliases from database
 type CityRow = Tables<"cities">
 type TourRow = Tables<"tours">
-type POIRow = Tables<"pois_with_computed">
+type TourTranslationRow = Tables<"tour_translations">
+type POIRow = Tables<"pois">
+type POITranslationRow = Tables<"poi_translations">
+
+// Extended types with translations
+export type TourWithTranslation = TourRow & {
+  name: string
+  summary: string
+  language: string
+}
+
+export type POIWithTranslation = POIRow & {
+  title: string
+  subtitle: string | null
+  summary: string
+  audio_path: string | null
+}
+
+/**
+ * Get current language code from i18n
+ */
+function getCurrentLanguage(): string {
+  return i18n.language?.split("-")[0] || "en"
+}
 
 /**
  * Query key factories
@@ -30,16 +54,20 @@ export const cityKeys = {
 export const tourKeys = {
   all: ["tours"] as const,
   lists: () => [...tourKeys.all, "list"] as const,
-  list: (filters?: string) => [...tourKeys.lists(), { filters }] as const,
-  byCity: (cityId: string) => [...tourKeys.all, "byCity", cityId] as const,
+  list: (filters?: string, language?: string) =>
+    [...tourKeys.lists(), { filters, language }] as const,
+  byCity: (cityId: string, language?: string) =>
+    [...tourKeys.all, "byCity", cityId, language] as const,
   details: () => [...tourKeys.all, "detail"] as const,
-  detail: (id: string) => [...tourKeys.details(), id] as const,
+  detail: (id: string, language?: string) =>
+    [...tourKeys.details(), id, language] as const,
   search: (query: string) => [...tourKeys.all, "search", query] as const,
 }
 
 export const poiKeys = {
   all: ["pois"] as const,
-  byTour: (tourId: string) => [...poiKeys.all, "byTour", tourId] as const,
+  byTour: (tourId: string, language?: string) =>
+    [...poiKeys.all, "byTour", tourId, language] as const,
 }
 
 /**
@@ -69,46 +97,134 @@ export async function fetchCityById(id: string): Promise<CityRow | null> {
 }
 
 /**
- * Fetch all tours from Supabase
+ * Fetch all tours from Supabase with translations
  */
-export async function fetchTours(): Promise<TourRow[]> {
-  const { data, error } = await supabase.from("tours").select("*").order("name")
+export async function fetchTours(language?: string): Promise<TourWithTranslation[]> {
+  const lang = language || getCurrentLanguage()
 
-  if (error) {
-    throw new Error(getSupabaseErrorMessage(error))
-  }
-
-  return data ?? []
-}
-
-/**
- * Fetch a single tour by ID
- */
-export async function fetchTourById(id: string): Promise<TourRow | null> {
-  const { data, error } = await supabase.from("tours").select("*").eq("id", id).single()
-
-  if (error) {
-    throw new Error(getSupabaseErrorMessage(error))
-  }
-
-  return data
-}
-
-/**
- * Fetch tours for a specific city
- */
-export async function fetchToursByCity(cityId: string): Promise<TourRow[]> {
   const { data, error } = await supabase
     .from("tours")
-    .select("*")
-    .eq("city_id", cityId)
-    .order("name")
+    .select(
+      `
+      *,
+      tour_translations!inner(
+        language,
+        name,
+        summary
+      )
+    `,
+    )
+    .eq("tour_translations.language", lang)
+    .order("name", { foreignTable: "tour_translations", ascending: true })
 
   if (error) {
     throw new Error(getSupabaseErrorMessage(error))
   }
 
-  return data ?? []
+  // Transform the data to flatten the translation fields
+  return (
+    data?.map((tour) => {
+      const translation = Array.isArray(tour.tour_translations)
+        ? tour.tour_translations[0]
+        : tour.tour_translations
+      return {
+        ...tour,
+        name: translation?.name || "",
+        summary: translation?.summary || "",
+        language: lang,
+      }
+    }) ?? []
+  )
+}
+
+/**
+ * Fetch a single tour by ID with translations
+ */
+export async function fetchTourById(
+  id: string,
+  language?: string,
+): Promise<TourWithTranslation | null> {
+  const lang = language || getCurrentLanguage()
+
+  const { data, error } = await supabase
+    .from("tours")
+    .select(
+      `
+      *,
+      tour_translations!inner(
+        language,
+        name,
+        summary
+      )
+    `,
+    )
+    .eq("id", id)
+    .eq("tour_translations.language", lang)
+    .single()
+
+  if (error) {
+    throw new Error(getSupabaseErrorMessage(error))
+  }
+
+  if (!data) {
+    return null
+  }
+
+  // Transform the data to flatten the translation fields
+  const translation = Array.isArray(data.tour_translations)
+    ? data.tour_translations[0]
+    : data.tour_translations
+  return {
+    ...data,
+    name: translation?.name || "",
+    summary: translation?.summary || "",
+    language: lang,
+  }
+}
+
+/**
+ * Fetch tours for a specific city with translations
+ */
+export async function fetchToursByCity(
+  cityId: string,
+  language?: string,
+): Promise<TourWithTranslation[]> {
+  const lang = language || getCurrentLanguage()
+
+  const { data, error } = await supabase
+    .from("tours")
+    .select(
+      `
+      *,
+      tour_translations!inner(
+        language,
+        name,
+        summary
+      )
+    `,
+    )
+    .eq("city_id", cityId)
+    .eq("tour_translations.language", lang)
+    .order("name", { foreignTable: "tour_translations", ascending: true })
+
+  if (error) {
+    throw new Error(getSupabaseErrorMessage(error))
+  }
+
+  // Transform the data to flatten the translation fields
+  return (
+    data?.map((tour) => {
+      const translation = Array.isArray(tour.tour_translations)
+        ? tour.tour_translations[0]
+        : tour.tour_translations
+      return {
+        ...tour,
+        name: translation?.name || "",
+        summary: translation?.summary || "",
+        language: lang,
+      }
+    }) ?? []
+  )
 }
 
 /**
@@ -129,20 +245,51 @@ export async function searchTours(
 }
 
 /**
- * Fetch POIs for a specific tour using the computed view
+ * Fetch POIs for a specific tour with translations
  */
-export async function fetchPoisByTourId(tourId: string): Promise<POIRow[]> {
+export async function fetchPoisByTourId(
+  tourId: string,
+  language?: string,
+): Promise<POIWithTranslation[]> {
+  const lang = language || getCurrentLanguage()
+
   const { data, error } = await supabase
-    .from("pois_with_computed")
-    .select("*")
+    .from("pois")
+    .select(
+      `
+      *,
+      poi_translations!inner(
+        language,
+        title,
+        subtitle,
+        summary,
+        audio_path
+      )
+    `,
+    )
     .eq("tour_id", tourId)
-    .order("created_at")
+    .eq("poi_translations.language", lang)
+    .order("order_index")
 
   if (error) {
     throw new Error(getSupabaseErrorMessage(error))
   }
 
-  return data ?? []
+  // Transform the data to flatten the translation fields
+  return (
+    data?.map((poi) => {
+      const translation = Array.isArray(poi.poi_translations)
+        ? poi.poi_translations[0]
+        : poi.poi_translations
+      return {
+        ...poi,
+        title: translation?.title || "",
+        subtitle: translation?.subtitle || null,
+        summary: translation?.summary || "",
+        audio_path: translation?.audio_path || null,
+      }
+    }) ?? []
+  )
 }
 
 /**
@@ -217,6 +364,7 @@ export function useCityById(id: string) {
 /**
  * Hook to fetch all tours from Supabase
  *
+ * @param language - Optional language code (defaults to current i18n language)
  * @returns Query result with tours data, loading state, and error
  *
  * @example
@@ -224,10 +372,11 @@ export function useCityById(id: string) {
  * const { data: tours, isLoading, error } = useTours()
  * ```
  */
-export function useTours() {
+export function useTours(language?: string) {
+  const lang = language || getCurrentLanguage()
   return useQuery({
-    queryKey: tourKeys.lists(),
-    queryFn: fetchTours,
+    queryKey: [...tourKeys.lists(), lang],
+    queryFn: () => fetchTours(lang),
   })
 }
 
@@ -235,6 +384,7 @@ export function useTours() {
  * Hook to fetch a single tour by ID
  *
  * @param id - Tour ID
+ * @param language - Optional language code (defaults to current i18n language)
  * @returns Query result with tour data, loading state, and error
  *
  * @example
@@ -242,10 +392,11 @@ export function useTours() {
  * const { data: tour, isLoading, error } = useTourById("tour-123")
  * ```
  */
-export function useTourById(id: string) {
+export function useTourById(id: string, language?: string) {
+  const lang = language || getCurrentLanguage()
   return useQuery({
-    queryKey: tourKeys.detail(id),
-    queryFn: () => fetchTourById(id),
+    queryKey: tourKeys.detail(id, lang),
+    queryFn: () => fetchTourById(id, lang),
     enabled: !!id,
   })
 }
@@ -254,6 +405,7 @@ export function useTourById(id: string) {
  * Hook to fetch tours for a specific city
  *
  * @param cityId - City ID
+ * @param language - Optional language code (defaults to current i18n language)
  * @returns Query result with tours data, loading state, and error
  *
  * @example
@@ -261,10 +413,11 @@ export function useTourById(id: string) {
  * const { data: tours, isLoading, error } = useToursByCity("barcelona")
  * ```
  */
-export function useToursByCity(cityId: string) {
+export function useToursByCity(cityId: string, language?: string) {
+  const lang = language || getCurrentLanguage()
   return useQuery({
-    queryKey: tourKeys.byCity(cityId),
-    queryFn: () => fetchToursByCity(cityId),
+    queryKey: tourKeys.byCity(cityId, lang),
+    queryFn: () => fetchToursByCity(cityId, lang),
     enabled: !!cityId,
   })
 }
@@ -273,6 +426,7 @@ export function useToursByCity(cityId: string) {
  * Hook to fetch POIs for a specific tour
  *
  * @param tourId - Tour ID
+ * @param language - Optional language code (defaults to current i18n language)
  * @returns Query result with POIs data, loading state, and error
  *
  * @example
@@ -280,10 +434,11 @@ export function useToursByCity(cityId: string) {
  * const { data: pois, isLoading, error } = usePoisByTourId("tour-123")
  * ```
  */
-export function usePoisByTourId(tourId: string) {
+export function usePoisByTourId(tourId: string, language?: string) {
+  const lang = language || getCurrentLanguage()
   return useQuery({
-    queryKey: poiKeys.byTour(tourId),
-    queryFn: () => fetchPoisByTourId(tourId),
+    queryKey: poiKeys.byTour(tourId, lang),
+    queryFn: () => fetchPoisByTourId(tourId, lang),
     enabled: !!tourId,
   })
 }

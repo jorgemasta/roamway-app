@@ -7,7 +7,7 @@ import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
 import { TourCardSkeleton } from "@/components/TourCard.skeleton"
 import { translate } from "@/i18n/translate"
-import type { Tables } from "@/services/supabase/db.types"
+import type { TourWithTranslation } from "@/services/supabase/queries"
 import { useCityById, useToursByCity } from "@/services/supabase/queries"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -74,7 +74,7 @@ export function CityDetailScreen() {
     )
   }
 
-  const renderTourItem = ({ item }: { item: Tables<"tours"> }) => {
+  const renderTourItem = ({ item }: { item: TourWithTranslation }) => {
     return <TourCard tour={item} variant="horizontal" />
   }
 

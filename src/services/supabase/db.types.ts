@@ -75,13 +75,13 @@ export type Database = {
           },
         ]
       }
-      poi_segments: {
+      poi_translation_segments: {
         Row: {
           created_at: string
           duration: number
           end_time: number
-          id: string
           index: number
+          language: string
           poi_id: string
           start_time: number
           transcript: string
@@ -90,8 +90,8 @@ export type Database = {
           created_at?: string
           duration: number
           end_time: number
-          id?: string
           index: number
+          language: string
           poi_id: string
           start_time: number
           transcript: string
@@ -100,66 +100,95 @@ export type Database = {
           created_at?: string
           duration?: number
           end_time?: number
-          id?: string
           index?: number
+          language?: string
           poi_id?: string
           start_time?: number
           transcript?: string
         }
         Relationships: [
           {
-            foreignKeyName: "poi_segments_poi_id_fkey"
+            foreignKeyName: "poi_translation_segments_poi_id_language_fkey"
+            columns: ["poi_id", "language"]
+            isOneToOne: false
+            referencedRelation: "poi_translations"
+            referencedColumns: ["poi_id", "language"]
+          },
+        ]
+      }
+      poi_translations: {
+        Row: {
+          audio_path: string | null
+          created_at: string
+          language: string
+          poi_id: string
+          subtitle: string | null
+          summary: string
+          title: string
+        }
+        Insert: {
+          audio_path?: string | null
+          created_at?: string
+          language: string
+          poi_id: string
+          subtitle?: string | null
+          summary: string
+          title: string
+        }
+        Update: {
+          audio_path?: string | null
+          created_at?: string
+          language?: string
+          poi_id?: string
+          subtitle?: string | null
+          summary?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poi_translations_language_fkey"
+            columns: ["language"]
+            isOneToOne: false
+            referencedRelation: "supported_languages"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "poi_translations_poi_id_fkey"
             columns: ["poi_id"]
             isOneToOne: false
             referencedRelation: "pois"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "poi_segments_poi_id_fkey"
-            columns: ["poi_id"]
-            isOneToOne: false
-            referencedRelation: "pois_with_computed"
             referencedColumns: ["id"]
           },
         ]
       }
       pois: {
         Row: {
-          audio_path: string | null
           created_at: string
           id: string
           image_url: string | null
           latitude: number
           longitude: number
-          subtitle: string | null
-          summary: string
-          title: string
+          order_index: number
           tour_id: string
           updated_at: string
         }
         Insert: {
-          audio_path?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
           latitude: number
           longitude: number
-          subtitle?: string | null
-          summary: string
-          title: string
+          order_index: number
           tour_id: string
           updated_at?: string
         }
         Update: {
-          audio_path?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
           latitude?: number
           longitude?: number
-          subtitle?: string | null
-          summary?: string
-          title?: string
+          order_index?: number
           tour_id?: string
           updated_at?: string
         }
@@ -197,56 +226,83 @@ export type Database = {
         }
         Relationships: []
       }
+      tour_translations: {
+        Row: {
+          created_at: string
+          fts: unknown
+          language: string
+          name: string
+          summary: string
+          tour_id: string
+        }
+        Insert: {
+          created_at?: string
+          fts?: unknown
+          language: string
+          name: string
+          summary: string
+          tour_id: string
+        }
+        Update: {
+          created_at?: string
+          fts?: unknown
+          language?: string
+          name?: string
+          summary?: string
+          tour_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_translations_language_fkey"
+            columns: ["language"]
+            isOneToOne: false
+            referencedRelation: "supported_languages"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "tour_translations_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tours: {
         Row: {
           city_id: string
           created_at: string
           favorite_count: number
-          fts: unknown
           id: string
           images: string[] | null
           is_featured: boolean
-          language: string
-          name: string
           rating: number
           rating_count: number
           requires_subscription: boolean
-          summary: string
-          tour_group_id: string | null
           updated_at: string
         }
         Insert: {
           city_id: string
           created_at?: string
           favorite_count?: number
-          fts?: unknown
           id?: string
           images?: string[] | null
           is_featured?: boolean
-          language?: string
-          name: string
           rating?: number
           rating_count?: number
           requires_subscription?: boolean
-          summary: string
-          tour_group_id?: string | null
           updated_at?: string
         }
         Update: {
           city_id?: string
           created_at?: string
           favorite_count?: number
-          fts?: unknown
           id?: string
           images?: string[] | null
           is_featured?: boolean
-          language?: string
-          name?: string
           rating?: number
           rating_count?: number
           requires_subscription?: boolean
-          summary?: string
-          tour_group_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -256,13 +312,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "cities"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tours_language_fkey"
-            columns: ["language"]
-            isOneToOne: false
-            referencedRelation: "supported_languages"
-            referencedColumns: ["code"]
           },
         ]
       }
@@ -412,13 +461,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "user_tour_progress_poi_id_fkey"
-            columns: ["poi_id"]
-            isOneToOne: false
-            referencedRelation: "pois_with_computed"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "user_tour_progress_tour_id_fkey"
             columns: ["tour_id"]
             isOneToOne: false
@@ -429,36 +471,16 @@ export type Database = {
       }
     }
     Views: {
-      pois_with_computed: {
-        Row: {
-          audio_path: string | null
-          created_at: string | null
-          id: string | null
-          image_url: string | null
-          latitude: number | null
-          longitude: number | null
-          segment_count: number | null
-          subtitle: string | null
-          summary: string | null
-          title: string | null
-          total_duration: number | null
-          tour_id: string | null
-          transcript: string | null
-          updated_at: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "pois_tour_id_fkey"
-            columns: ["tour_id"]
-            isOneToOne: false
-            referencedRelation: "tours"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       get_fts_config: { Args: { lang: string }; Returns: unknown }
+      get_tour_languages: {
+        Args: { tour_uuid: string }
+        Returns: {
+          language: string
+        }[]
+      }
       search_tours: {
         Args: {
           result_limit?: number
