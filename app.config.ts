@@ -36,6 +36,23 @@ module.exports = ({ config }: ConfigContext): Partial<ExpoConfig> => {
         ],
       },
     },
-    plugins: [...existingPlugins],
+    android: {
+      ...config.android,
+      config: {
+        ...config.android?.config,
+        googleMaps: {
+          apiKey: process.env.GOOGLE_MAPS_API_KEY || "",
+        },
+      },
+    },
+    plugins: [
+      ...existingPlugins,
+      [
+        "expo-maps",
+        {
+          requestLocationPermission: false, // Not needed for display-only map
+        },
+      ],
+    ],
   }
 }

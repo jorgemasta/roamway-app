@@ -27,7 +27,13 @@ export function PoiCard({ poi, index, onPress }: PoiCardProps) {
         </View>
         <View style={$poiContent}>
           <View style={$poiTitleRow}>
-            <Text text={poi.title ?? ""} weight="medium" size="md" numberOfLines={2} style={$poiTitle} />
+            <Text
+              text={poi.title ?? ""}
+              weight="medium"
+              size="md"
+              numberOfLines={2}
+              style={$poiTitle}
+            />
           </View>
 
           {poi.summary && (

@@ -12,6 +12,7 @@ import { StarRating } from "@/components/StarRating"
 import { StatRow } from "@/components/StatRow"
 import { Text } from "@/components/Text"
 import { TourCard } from "@/components/TourCard"
+import { TourMap } from "@/components/TourMap"
 import { translate } from "@/i18n/translate"
 import { audioPlayer } from "@/services/audioPlayer"
 import type { POIWithTranslation, TourWithTranslation } from "@/services/supabase/queries"
@@ -124,13 +125,7 @@ export function TourDetailScreen() {
     Alert.alert(translate("common:success"), "Subscription flow will be implemented here")
   }
 
-  const renderPoiItem = ({
-    item,
-    index,
-  }: {
-    item: POIWithTranslation
-    index: number
-  }) => {
+  const renderPoiItem = ({ item, index }: { item: POIWithTranslation; index: number }) => {
     return <PoiCard poi={item} index={index} onPress={handlePoiPress} />
   }
 
@@ -214,6 +209,9 @@ export function TourDetailScreen() {
                   />
                 )}
               </View>
+
+              {/* Tour Map */}
+              <TourMap pois={pois} />
 
               {/* POIs Section Title */}
               <View style={{ paddingTop: spacing.xs }}>

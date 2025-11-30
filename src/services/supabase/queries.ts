@@ -59,8 +59,7 @@ export const tourKeys = {
   byCity: (cityId: string, language?: string) =>
     [...tourKeys.all, "byCity", cityId, language] as const,
   details: () => [...tourKeys.all, "detail"] as const,
-  detail: (id: string, language?: string) =>
-    [...tourKeys.details(), id, language] as const,
+  detail: (id: string, language?: string) => [...tourKeys.details(), id, language] as const,
   search: (query: string) => [...tourKeys.all, "search", query] as const,
 }
 
