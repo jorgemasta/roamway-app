@@ -4,12 +4,11 @@ import { useFonts } from "@expo-google-fonts/space-grotesk"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context"
-import TrackPlayer from "react-native-track-player"
 
 import { initI18n } from "@/i18n"
 import { audioPlayer } from "@/services/audioPlayer"
 import { queryClient } from "@/services/queryClient"
-import { setupTrackPlayer, PlaybackService } from "@/services/trackPlayer"
+import { setupTrackPlayer } from "@/services/trackPlayer"
 import { ThemeProvider } from "@/theme/context"
 import { customFontsToLoad } from "@/theme/typography"
 import { loadDateFnsLocale } from "@/utils/formatDate"
@@ -41,18 +40,13 @@ export default function Root() {
 
     const initializeTrackPlayer = async () => {
       try {
-        // Register playback service for background playback (if available)
-        try {
-          await TrackPlayer.registerPlaybackService(() => PlaybackService)
-        } catch (serviceError) {
-          // Service registration might not be needed or available in all environments
-          console.warn("Playback service registration skipped:", serviceError)
-        }
+        // Playback service is registered in index.js (entry point)
+        // This must happen before setupPlayer, which is why it's in index.js
 
         // Setup and initialize TrackPlayer
         await setupTrackPlayer()
 
-        // Setup event listeners
+        // Setup event listeners for app-specific logic
         audioPlayer.setupEventListeners()
 
         if (isMounted) {

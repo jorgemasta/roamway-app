@@ -57,11 +57,18 @@ export async function setupTrackPlayer() {
  * Handles remote events from lock screen, Control Center, Smart Island, etc.
  * Must be simple and lightweight as it runs in background
  * Best practice: Only handle remote events, no business logic
+ *
+ * This async function is called by TrackPlayer when the service is registered.
+ * It sets up event listeners for remote control events.
  */
 export async function PlaybackService() {
-  TrackPlayer.addEventListener(Event.RemotePlay, () => TrackPlayer.play())
+  TrackPlayer.addEventListener(Event.RemotePlay, () => {
+    TrackPlayer.play()
+  })
 
-  TrackPlayer.addEventListener(Event.RemotePause, () => TrackPlayer.pause())
+  TrackPlayer.addEventListener(Event.RemotePause, () => {
+    TrackPlayer.pause()
+  })
 
   // Handle RemoteJumpForward - iOS will show 15-second forward button on lock screen
   TrackPlayer.addEventListener(Event.RemoteJumpForward, async (event) => {
@@ -79,9 +86,13 @@ export async function PlaybackService() {
     await TrackPlayer.seekTo(newPosition)
   })
 
-  TrackPlayer.addEventListener(Event.RemoteSeek, (event) => TrackPlayer.seekTo(event.position))
+  TrackPlayer.addEventListener(Event.RemoteSeek, (event) => {
+    TrackPlayer.seekTo(event.position)
+  })
 
-  TrackPlayer.addEventListener(Event.RemoteStop, () => TrackPlayer.stop())
+  TrackPlayer.addEventListener(Event.RemoteStop, () => {
+    TrackPlayer.stop()
+  })
 }
 
 // Export TrackPlayer for convenience
