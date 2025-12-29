@@ -125,6 +125,14 @@ const es: Translations = {
     premium: "Premium",
     profile: "Perfil",
   },
+  viewingHintSheet: {
+    positionYourself: "Posiciónate",
+    standAt: "Párate en",
+    startListening: "Empezar a escuchar",
+    continueToNext: "Continuar a la siguiente parada",
+    coordinatesDisclaimer: "Las coordenadas son aproximadas y pueden variar ligeramente",
+    getDirections: "Cómo llegar",
+  },
 }
 
 export default es

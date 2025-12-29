@@ -26,7 +26,7 @@ interface ProgressProps {
 export function Progress(props: ProgressProps) {
   const { live = false, style } = props
   const { theme, themed } = useAppTheme()
-  const { colors, spacing } = theme
+  const { spacing } = theme
   const { position, duration } = useProgress()
 
   // This is a workaround since the slider component only takes absolute widths
@@ -52,7 +52,7 @@ export function Progress(props: ProgressProps) {
   if (live || duration === Infinity) {
     return (
       <View style={[themed($container), style]}>
-        <Text text="Live Stream" size="md" weight="semiBold" style={themed($liveText)} />
+        <Text text="Live Stream" size="md" weight="semiBold" style={$liveText} />
       </View>
     )
   }
@@ -65,15 +65,15 @@ export function Progress(props: ProgressProps) {
         value={position}
         minimumValue={0}
         maximumValue={duration}
-        thumbTintColor={colors.palette.neutral100}
-        minimumTrackTintColor={colors.palette.neutral100}
-        maximumTrackTintColor={colors.palette.overlay50}
+        thumbTintColor="#FFFFFF"
+        minimumTrackTintColor="#FFFFFF"
+        maximumTrackTintColor="rgba(255,255,255,0.3)"
         onSlidingComplete={handleSeek}
       />
       <View style={$labelContainer}>
-        <Text text={formatTime(position)} size="xxs" style={themed($labelText)} />
+        <Text text={formatTime(position)} size="xxs" style={$labelText} />
         <View style={{ flex: 1 }} />
-        <Text text={formatRemainingTime(position)} size="xxs" style={themed($labelText)} />
+        <Text text={formatRemainingTime(position)} size="xxs" style={$labelText} />
       </View>
     </View>
   )
@@ -94,10 +94,10 @@ const $labelContainer: ViewStyle = {
   width: "100%",
 }
 
-const $liveText: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.palette.neutral100,
-})
+const $liveText: TextStyle = {
+  color: "#FFFFFF", // Force white on dark background
+}
 
-const $labelText: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.palette.neutral100,
-})
+const $labelText: TextStyle = {
+  color: "#FFFFFF", // Force white on dark background
+}

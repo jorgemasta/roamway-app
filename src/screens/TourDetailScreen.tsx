@@ -1,4 +1,4 @@
-import { useState, useRef } from "react"
+import { useState, useRef, useCallback } from "react"
 import { FlatList, View, Alert, type ViewStyle, type TextStyle, ImageStyle } from "react-native"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { MapPin, Navigation, CreditCard } from "lucide-react-native"
@@ -15,7 +15,7 @@ import { TourCard } from "@/components/TourCard"
 import { TourMap } from "@/components/TourMap"
 import { translate } from "@/i18n/translate"
 import { audioPlayer } from "@/services/audioPlayer"
-import type { POIWithTranslation, TourWithTranslation } from "@/services/supabase/queries"
+import type { POIWithTranslation } from "@/services/supabase/queries"
 import {
   useCityById,
   usePoisByTourId,
@@ -43,6 +43,24 @@ export function TourDetailScreen() {
 
   const [buyButtonHeight, setBuyButtonHeight] = useState(0)
   const buyButtonRef = useRef<View>(null)
+
+  // Callbacks - must be declared before early returns (handle undefined tour/pois safely)
+  const startPlayback = useCallback(
+    async (poi: POIWithTranslation) => {
+      if (!tour || !pois.length) return
+      try {
+        await audioPlayer.playTour(tour.id, tour.name, pois, poi.id || "")
+        // Open full player modal after starting playback
+        router.push("/player")
+      } catch {
+        Alert.alert(
+          translate("common:error"),
+          translate("tourDetailScreen:alerts.failedToStartPlayback"),
+        )
+      }
+    },
+    [tour, pois, router],
+  )
 
   const isLoading = isLoadingTour || isLoadingPois
 
@@ -104,19 +122,13 @@ export function TourDetailScreen() {
 
   const coverImage = tour.images?.[0] || null
 
-  const handlePoiPress = async (poi: POIWithTranslation) => {
+  const handlePoiPress = (poi: POIWithTranslation) => {
     // TODO: Check if tour requires subscription and user has active subscription
 
-    try {
-      await audioPlayer.playTour(tour.id, tour.name, pois, poi.id || "")
-      // Open full player modal after starting playback
-      router.push("/player")
-    } catch {
-      Alert.alert(
-        translate("common:error"),
-        translate("tourDetailScreen:alerts.failedToStartPlayback"),
-      )
-    }
+    if (!tour) return
+
+    // Start playback (POI will start paused, and location hint will show if available)
+    startPlayback(poi)
   }
 
   const handleSubscribe = () => {

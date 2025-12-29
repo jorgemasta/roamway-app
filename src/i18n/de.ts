@@ -126,6 +126,14 @@ const de: Translations = {
     premium: "Premium",
     profile: "Profil",
   },
+  viewingHintSheet: {
+    positionYourself: "Positionieren Sie sich",
+    standAt: "Stellen Sie sich an",
+    startListening: "Wiedergabe starten",
+    continueToNext: "Weiter zum nächsten Stopp",
+    coordinatesDisclaimer: "Koordinaten sind ungefähr und können leicht variieren",
+    getDirections: "Route",
+  },
 }
 
 export default de

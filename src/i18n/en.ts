@@ -121,6 +121,14 @@ const en = {
     premium: "Premium",
     profile: "Profile",
   },
+  viewingHintSheet: {
+    positionYourself: "Position yourself",
+    standAt: "Stand at",
+    startListening: "Start Listening",
+    continueToNext: "Continue to next stop",
+    coordinatesDisclaimer: "Coordinates are approximate and may vary slightly",
+    getDirections: "Directions",
+  },
 }
 
 export default en

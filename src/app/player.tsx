@@ -1,27 +1,53 @@
-import { View, Pressable, ViewStyle, TextStyle, ImageStyle } from "react-native"
-import { RotateCcw, RotateCw } from "lucide-react-native"
-import TrackPlayer, { useProgress, useActiveTrack } from "react-native-track-player"
+import { useMemo } from "react"
+import {
+  View,
+  Pressable,
+  ViewStyle,
+  TextStyle,
+  ImageStyle,
+  StyleSheet,
+  Platform,
+} from "react-native"
+import { LinearGradient } from "expo-linear-gradient"
+import { AppleMaps, GoogleMaps } from "expo-maps"
+import { RotateCcw, RotateCw, Eye, Navigation } from "lucide-react-native"
+import TrackPlayer, {
+  useProgress,
+  useActiveTrack,
+  usePlaybackState,
+  State,
+} from "react-native-track-player"
 
 import { AutoImage } from "@/components/AutoImage"
 import { PlayPauseButton } from "@/components/PlayPauseButton"
 import { Progress } from "@/components/Progress"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
-import { audioPlayer } from "@/services/audioPlayer"
+import { useImageColors, darkenColor } from "@/hooks/useImageColors"
+import { audioPlayer, type ExtendedTrack } from "@/services/audioPlayer"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
+import { openDirections } from "@/utils/mapLinking"
 
 /**
  * Full-Screen Player Modal
  * Spotify/YouTube Music style player that slides up from bottom
+ * Features dynamic gradient background extracted from artwork
  */
 export default function PlayerScreen() {
-  const { theme, themed } = useAppTheme()
+  const { theme, themed, themeContext } = useAppTheme()
   const { colors, spacing } = theme
+  const isDark = themeContext === "dark"
 
   // Use TrackPlayer hooks for playback state (best practice per docs)
-  const activeTrack = useActiveTrack()
-  const { duration } = useProgress()
+  const activeTrack = useActiveTrack() as ExtendedTrack | null
+  const { position, duration } = useProgress()
+  const playbackState = usePlaybackState()
+  const state =
+    typeof playbackState === "object" && playbackState !== null && "state" in playbackState
+      ? playbackState.state
+      : playbackState
+  const isPlaying = state === State.Playing
 
   const durationSec = duration
 
@@ -29,6 +55,38 @@ export default function PlayerScreen() {
   const poiTitle = activeTrack?.title || ""
   const tourTitle = activeTrack?.album || "" // Using album field for tour name
   const poiImageUrl = activeTrack?.artwork as string | undefined
+
+  // Check if we should show location hint (paused at 0:00 with location info)
+  const isAtStart = position === 0 && !isPlaying
+  const hasLocationInfo = activeTrack?.latitude != null || activeTrack?.viewingHint != null
+  const showLocationHint = isAtStart && hasLocationInfo
+
+  // Extract colors from the artwork for dynamic background
+  const imageColors = useImageColors(poiImageUrl)
+
+  // Create gradient colors and screen background based on extracted colors
+  const { gradientColors, screenBackgroundColor } = useMemo(() => {
+    if (imageColors.isLoading || !poiImageUrl) {
+      // Default dark gradient while loading
+      const defaultBottom = "#050508"
+      return {
+        gradientColors: ["#0a0a12", "#080810", defaultBottom] as const,
+        screenBackgroundColor: defaultBottom,
+      }
+    }
+
+    // Create a subtle, darker gradient
+    // Darken colors significantly and keep them close together for subtlety
+    const baseColor = darkenColor(imageColors.primary, 60)
+    const midColor = darkenColor(imageColors.background, 65)
+    const bottomColor = darkenColor(imageColors.background, 70)
+
+    // Use the exact same bottomColor for both gradient and screen background
+    return {
+      gradientColors: [baseColor, midColor, bottomColor] as const,
+      screenBackgroundColor: bottomColor,
+    }
+  }, [imageColors, poiImageUrl])
 
   const handleTogglePlayback = async () => {
     await audioPlayer.togglePlayback()
@@ -46,6 +104,68 @@ export default function PlayerScreen() {
     await audioPlayer.seekTo(newPosition)
   }
 
+  // Location hint data - safely extract coordinates
+  const latitude = activeTrack?.latitude
+  const longitude = activeTrack?.longitude
+  const hasCoordinates = latitude != null && longitude != null
+  const hasViewingHint = !!activeTrack?.viewingHint
+
+  const cameraPosition = useMemo(() => {
+    if (!hasCoordinates || !latitude || !longitude) {
+      return {
+        coordinates: { latitude: 0, longitude: 0 },
+        zoom: 12,
+      }
+    }
+
+    return {
+      coordinates: {
+        latitude,
+        longitude,
+      },
+      zoom: 16,
+    }
+  }, [hasCoordinates, latitude, longitude])
+
+  const appleAnnotation = useMemo(() => {
+    if (!hasCoordinates || !latitude || !longitude || !activeTrack) return null
+
+    return {
+      id: activeTrack.id || "poi-marker",
+      coordinates: {
+        latitude,
+        longitude,
+      },
+      title: activeTrack.title || "Location",
+      text: "📍",
+      backgroundColor: colors.primary,
+      textColor: colors.palette.neutral100,
+    }
+  }, [hasCoordinates, latitude, longitude, activeTrack, colors.primary, colors.palette.neutral100])
+
+  const googleMarker = useMemo(() => {
+    if (!hasCoordinates || !latitude || !longitude || !activeTrack) return null
+
+    return {
+      id: activeTrack.id || "poi-marker",
+      coordinates: {
+        latitude,
+        longitude,
+      },
+      title: activeTrack.title || "Location",
+    }
+  }, [hasCoordinates, latitude, longitude, activeTrack])
+
+  const handleOpenDirections = async () => {
+    if (!hasCoordinates || !latitude || !longitude || !activeTrack) return
+
+    await openDirections({
+      latitude,
+      longitude,
+      label: activeTrack.title,
+    })
+  }
+
   // Don't render if no track data (hooks will populate quickly)
   if (!activeTrack) {
     return null
@@ -55,27 +175,128 @@ export default function PlayerScreen() {
     <Screen
       preset="fixed"
       safeAreaEdges={["bottom"]}
-      backgroundColor={colors.palette.secondary900}
+      backgroundColor={screenBackgroundColor}
       contentContainerStyle={themed($screen)}
     >
+      {/* Dynamic Gradient Background - Subtle and Dark */}
+      <LinearGradient
+        colors={gradientColors}
+        locations={[0, 0.5, 0.7]}
+        style={StyleSheet.absoluteFill}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+      />
+
+      {/* Very subtle overlay for depth */}
+      <LinearGradient
+        colors={["transparent", "rgba(0,0,0,0.15)", "transparent"]}
+        style={StyleSheet.absoluteFill}
+        locations={[0, 0.85, 1]}
+        start={{ x: 0.5, y: 0.5 }}
+        end={{ x: 0.5, y: 1 }}
+      />
+
       <View style={$container}>
         {/* Drag Handle */}
         <View style={themed($dragHandleContainer)}>
-          <View style={themed($dragHandle)} />
+          <View style={$dragHandle} />
         </View>
 
-        {/* POI Image/Artwork */}
+        {/* POI Image/Artwork or Location Hint */}
         <View style={themed($imageContainer)}>
-          {poiImageUrl ? (
-            <AutoImage source={{ uri: poiImageUrl }} style={themed($image)} resizeMode="cover" />
+          {showLocationHint ? (
+            <View style={themed($locationHintContainer)}>
+              {/* Map Section */}
+              {hasCoordinates && (
+                <>
+                  <View style={themed($mapCard)}>
+                    <View style={themed($mapContainer)}>
+                      {Platform.OS === "ios" && appleAnnotation ? (
+                        <AppleMaps.View
+                          style={$map}
+                          cameraPosition={cameraPosition}
+                          annotations={[appleAnnotation]}
+                          uiSettings={{
+                            compassEnabled: false,
+                            scaleBarEnabled: false,
+                            togglePitchEnabled: false,
+                            myLocationButtonEnabled: false,
+                          }}
+                        />
+                      ) : Platform.OS === "android" && googleMarker ? (
+                        <GoogleMaps.View
+                          style={$map}
+                          cameraPosition={cameraPosition}
+                          markers={[googleMarker]}
+                          uiSettings={{
+                            compassEnabled: false,
+                            myLocationButtonEnabled: false,
+                            zoomControlsEnabled: false,
+                            mapToolbarEnabled: false,
+                            scrollGesturesEnabled: false,
+                            zoomGesturesEnabled: false,
+                            rotationGesturesEnabled: false,
+                          }}
+                          colorScheme={
+                            isDark
+                              ? GoogleMaps.MapColorScheme.DARK
+                              : GoogleMaps.MapColorScheme.LIGHT
+                          }
+                        />
+                      ) : null}
+
+                      {/* Get Directions Button - Overlay */}
+                      <Pressable
+                        onPress={handleOpenDirections}
+                        style={({ pressed }) => [
+                          themed($directionsButton),
+                          pressed && $directionsButtonPressed,
+                        ]}
+                      >
+                        <Navigation size={16} color={colors.palette.neutral100} />
+                        <Text
+                          tx="viewingHintSheet:getDirections"
+                          weight="medium"
+                          size="xs"
+                          style={themed($directionsButtonText)}
+                        />
+                      </Pressable>
+                    </View>
+                  </View>
+
+                  {/* Coordinates Disclaimer */}
+                  <Text
+                    tx="viewingHintSheet:coordinatesDisclaimer"
+                    size="xxs"
+                    style={themed($disclaimer)}
+                  />
+                </>
+              )}
+
+              {/* Viewing Hint Section */}
+              {hasViewingHint && (
+                <View style={themed($hintSection)}>
+                  <View style={$hintHeader}>
+                    <Text
+                      tx="viewingHintSheet:positionYourself"
+                      weight="semiBold"
+                      size="sm"
+                      style={themed($hintLabel)}
+                    />
+                  </View>
+                  <Text text={activeTrack.viewingHint ?? ""} size="sm" style={themed($hintText)} />
+                </View>
+              )}
+            </View>
+          ) : poiImageUrl ? (
+            <View style={$imageWrapper}>
+              <AutoImage source={{ uri: poiImageUrl }} style={themed($image)} resizeMode="cover" />
+              {/* Subtle shadow under the image */}
+              <View style={$imageShadow} />
+            </View>
           ) : (
             <View style={themed($imagePlaceholder)}>
-              <Text
-                text={poiTitle.charAt(0)}
-                size="xxl"
-                weight="bold"
-                style={themed($placeholderText)}
-              />
+              <Text text={poiTitle.charAt(0)} size="xxl" weight="bold" style={$placeholderText} />
             </View>
           )}
         </View>
@@ -85,14 +306,8 @@ export default function PlayerScreen() {
       <View style={[$content, { paddingHorizontal: spacing.md }]}>
         {/* Title and Tour */}
         <View style={$titleSection}>
-          <Text
-            text={poiTitle}
-            weight="medium"
-            size="lg"
-            numberOfLines={3}
-            style={themed($title)}
-          />
-          <Text text={tourTitle} size="sm" numberOfLines={1} style={themed($tourTitle)} />
+          <Text text={poiTitle} weight="medium" size="lg" numberOfLines={3} style={$title} />
+          <Text text={tourTitle} size="sm" numberOfLines={1} style={$tourTitle} />
         </View>
 
         {/* Progress Bar */}
@@ -105,23 +320,18 @@ export default function PlayerScreen() {
           {/* Skip Back 15s */}
           <Pressable onPress={handleSkipBack} style={$skipButton} hitSlop={8}>
             <View style={themed($skipButtonContainer)}>
-              <Text text="15" size="xs" weight="semiBold" style={themed($skipButtonText)} />
+              <Text text="15" size="xs" weight="semiBold" style={$skipButtonText} />
             </View>
-            <RotateCcw
-              size={50}
-              color={colors.palette.neutral100}
-              style={$skipIcon}
-              strokeWidth={1.5}
-            />
+            <RotateCcw size={50} color="#FFFFFF" style={$skipIcon} strokeWidth={1.5} />
           </Pressable>
 
           {/* Play/Pause */}
           <PlayPauseButton
             onPress={handleTogglePlayback}
             size={40}
-            playColor={colors.palette.secondary900}
-            pauseColor={colors.palette.secondary900}
-            buttonStyle={[$playButton, { backgroundColor: colors.palette.neutral100 }]}
+            playColor="#102A43"
+            pauseColor="#102A43"
+            buttonStyle={$playButton}
             iconContainerStyle={$iconContainer}
             hitSlop={12}
           />
@@ -129,14 +339,9 @@ export default function PlayerScreen() {
           {/* Skip Forward 15s */}
           <Pressable onPress={handleSkipForward} style={$skipButton} hitSlop={8}>
             <View style={themed($skipButtonContainer)}>
-              <Text text="15" size="xs" weight="semiBold" style={themed($skipButtonText)} />
+              <Text text="15" size="xs" weight="semiBold" style={$skipButtonText} />
             </View>
-            <RotateCw
-              size={50}
-              color={colors.palette.neutral100}
-              style={$skipIcon}
-              strokeWidth={1.5}
-            />
+            <RotateCw size={50} color="#FFFFFF" style={$skipIcon} strokeWidth={1.5} />
           </Pressable>
         </View>
       </View>
@@ -159,12 +364,12 @@ const $dragHandleContainer: ThemedStyle<ViewStyle> = (theme) => ({
   paddingBottom: theme.spacing.xs,
 })
 
-const $dragHandle: ThemedStyle<ViewStyle> = (theme) => ({
+const $dragHandle: ViewStyle = {
   width: 36,
   height: 5,
   borderRadius: 3,
-  backgroundColor: theme.colors.separator,
-})
+  backgroundColor: "rgba(255,255,255,0.3)",
+}
 
 const $imageContainer: ThemedStyle<ViewStyle> = (theme) => ({
   alignItems: "center",
@@ -175,28 +380,44 @@ const $imageContainer: ThemedStyle<ViewStyle> = (theme) => ({
   width: "100%",
 })
 
-const $image: ThemedStyle<ImageStyle> = (theme) => ({
+const $imageWrapper: ViewStyle = {
+  width: "100%",
+  position: "relative",
+}
+
+const $image: ThemedStyle<ImageStyle> = () => ({
   width: "100%",
   height: "auto",
   maxHeight: "100%",
   aspectRatio: 1,
   borderRadius: 12,
-  backgroundColor: theme.colors.palette.neutral100,
 })
 
-const $imagePlaceholder: ThemedStyle<ViewStyle> = (theme) => ({
+const $imageShadow: ViewStyle = {
+  position: "absolute",
+  bottom: -20,
+  left: "10%",
+  right: "10%",
+  height: 40,
+  backgroundColor: "rgba(0,0,0,0.4)",
+  borderRadius: 20,
+  transform: [{ scaleY: 0.3 }],
+  zIndex: -1,
+}
+
+const $imagePlaceholder: ThemedStyle<ViewStyle> = (_theme) => ({
   width: "100%",
   maxWidth: 300,
   aspectRatio: 1,
   borderRadius: 12,
-  backgroundColor: theme.colors.palette.neutral200,
+  backgroundColor: "rgba(255,255,255,0.1)",
   alignItems: "center",
   justifyContent: "center",
 })
 
-const $placeholderText: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.textDim,
-})
+const $placeholderText: TextStyle = {
+  color: "rgba(255,255,255,0.5)",
+}
 
 const $content: ViewStyle = {
   justifyContent: "space-between",
@@ -210,16 +431,16 @@ const $titleSection: ViewStyle = {
   paddingTop: 16,
 }
 
-const $title: ThemedStyle<TextStyle> = (theme) => ({
+const $title: TextStyle = {
   textAlign: "left",
   lineHeight: 24,
-  color: theme.colors.palette.neutral100,
-})
+  color: "#FFFFFF", // Force white on dark background
+}
 
-const $tourTitle: ThemedStyle<TextStyle> = (theme) => ({
+const $tourTitle: TextStyle = {
   textAlign: "left",
-  color: theme.colors.palette.neutral200,
-})
+  color: "rgba(255,255,255,0.7)",
+}
 
 const $progressSection: ViewStyle = {
   width: "100%",
@@ -252,9 +473,9 @@ const $skipButtonContainer: ThemedStyle<ViewStyle> = (_theme) => ({
   transform: [{ translateX: -16 }, { translateY: -24 }],
 })
 
-const $skipButtonText: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.palette.neutral100,
-})
+const $skipButtonText: TextStyle = {
+  color: "#FFFFFF", // Force white on dark background
+}
 
 const $skipIcon: ViewStyle = {}
 
@@ -264,9 +485,93 @@ const $playButton: ViewStyle = {
   borderRadius: 40,
   alignItems: "center",
   justifyContent: "center",
+  backgroundColor: "#FFFFFF", // Force white on dark background
 }
 
 const $iconContainer: ViewStyle = {
   width: 40,
   height: 40,
 }
+
+// Location Hint Styles
+const $locationHintContainer: ThemedStyle<ViewStyle> = () => ({
+  width: "100%",
+})
+
+const $mapCard: ThemedStyle<ViewStyle> = (theme) => ({
+  borderStartEndRadius: 12,
+  borderStartStartRadius: 12,
+  overflow: "hidden",
+  backgroundColor: theme.colors.palette.neutral100,
+  borderWidth: StyleSheet.hairlineWidth,
+  borderColor: theme.colors.separator,
+})
+
+const $mapContainer: ThemedStyle<ViewStyle> = (theme) => ({
+  width: "100%",
+  height: 220,
+  backgroundColor: theme.colors.palette.neutral200,
+  position: "relative",
+})
+
+const $map: ViewStyle = {
+  flex: 1,
+}
+
+const $directionsButton: ThemedStyle<ViewStyle> = (theme) => ({
+  position: "absolute",
+  bottom: 8,
+  right: 8,
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 6,
+  backgroundColor: theme.colors.primary,
+  paddingHorizontal: theme.spacing.sm,
+  paddingVertical: 6,
+  borderRadius: 8,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.2,
+  shadowRadius: 4,
+  elevation: 4,
+})
+
+const $directionsButtonPressed: ViewStyle = {
+  opacity: 0.8,
+}
+
+const $directionsButtonText: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.palette.neutral100,
+})
+
+const $disclaimer: ThemedStyle<TextStyle> = (theme) => ({
+  // color: theme.colors.palette.accent100,
+  backgroundColor: theme.colors.palette.neutral100,
+  textAlign: "left",
+  paddingHorizontal: theme.spacing.md,
+  paddingVertical: theme.spacing.xs,
+})
+
+const $hintSection: ThemedStyle<ViewStyle> = (theme) => ({
+  backgroundColor: theme.colors.palette.neutral100,
+  padding: theme.spacing.md,
+  paddingTop: theme.spacing.xs,
+  borderEndEndRadius: 12,
+  borderEndStartRadius: 12,
+})
+
+const $hintHeader: ViewStyle = {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 8,
+  marginBottom: 8,
+}
+
+const $hintLabel: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.primary,
+})
+
+const $hintText: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.text,
+  lineHeight: 22,
+})

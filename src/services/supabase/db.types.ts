@@ -3,6 +3,21 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cities: {
         Row: {
           canonical_name: string
@@ -35,25 +50,31 @@ export type Database = {
       }
       city_names: {
         Row: {
+          about: string
           city_id: string
           created_at: string
           id: string
+          intro: string
           language: string
           name: string
           updated_at: string
         }
         Insert: {
+          about?: string
           city_id: string
           created_at?: string
           id?: string
+          intro?: string
           language: string
           name: string
           updated_at?: string
         }
         Update: {
+          about?: string
           city_id?: string
           created_at?: string
           id?: string
+          intro?: string
           language?: string
           name?: string
           updated_at?: string
@@ -125,6 +146,7 @@ export type Database = {
           subtitle: string | null
           summary: string
           title: string
+          viewing_hint: string | null
         }
         Insert: {
           audio_path?: string | null
@@ -134,6 +156,7 @@ export type Database = {
           subtitle?: string | null
           summary: string
           title: string
+          viewing_hint?: string | null
         }
         Update: {
           audio_path?: string | null
@@ -143,6 +166,7 @@ export type Database = {
           subtitle?: string | null
           summary?: string
           title?: string
+          viewing_hint?: string | null
         }
         Relationships: [
           {
@@ -165,6 +189,8 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          image_needs_review: boolean | null
+          image_review_reason: string | null
           image_url: string | null
           latitude: number
           longitude: number
@@ -175,6 +201,8 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          image_needs_review?: boolean | null
+          image_review_reason?: string | null
           image_url?: string | null
           latitude: number
           longitude: number
@@ -185,6 +213,8 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          image_needs_review?: boolean | null
+          image_review_reason?: string | null
           image_url?: string | null
           latitude?: number
           longitude?: number
@@ -481,6 +511,7 @@ export type Database = {
           language: string
         }[]
       }
+      is_admin: { Args: never; Returns: boolean }
       search_tours: {
         Args: {
           result_limit?: number

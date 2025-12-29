@@ -124,6 +124,14 @@ const fr: Translations = {
     premium: "Premium",
     profile: "Profil",
   },
+  viewingHintSheet: {
+    positionYourself: "Positionnez-vous",
+    standAt: "Placez-vous à",
+    startListening: "Commencer l'écoute",
+    continueToNext: "Continuer vers le prochain arrêt",
+    coordinatesDisclaimer: "Les coordonnées sont approximatives et peuvent varier légèrement",
+    getDirections: "Itinéraire",
+  },
 }
 
 export default fr

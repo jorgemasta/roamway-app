@@ -32,6 +32,7 @@ export type POIWithTranslation = POIRow & {
   subtitle: string | null
   summary: string
   audio_path: string | null
+  viewing_hint: string | null
 }
 
 /**
@@ -262,7 +263,8 @@ export async function fetchPoisByTourId(
         title,
         subtitle,
         summary,
-        audio_path
+        audio_path,
+        viewing_hint
       )
     `,
     )
@@ -286,6 +288,7 @@ export async function fetchPoisByTourId(
         subtitle: translation?.subtitle || null,
         summary: translation?.summary || "",
         audio_path: translation?.audio_path || null,
+        viewing_hint: translation?.viewing_hint || null,
       }
     }) ?? []
   )

@@ -7,6 +7,14 @@ import { useUserProgressStore } from "@/stores/useUserProgressStore"
 
 type POI = POIWithTranslation
 
+// Extended track type with custom metadata
+export type ExtendedTrack = Track & {
+  tourId: string
+  viewingHint?: string
+  latitude?: number
+  longitude?: number
+}
+
 // Constants
 const PROGRESS_SAVE_INTERVAL_SEC = 5
 const RESTART_THRESHOLD_SEC = 3
@@ -52,7 +60,7 @@ export class AudioPlayerService {
   /**
    * Convert POI to TrackPlayer Track format with signed URL
    */
-  static async poiToTrack(poi: POI, tourTitle: string): Promise<Track | null> {
+  static async poiToTrack(poi: POI, tourId: string, tourTitle: string): Promise<Track | null> {
     // Generate signed URL for audio
     const audioUrl = await this.getAudioSignedUrl(poi.audio_path)
 
@@ -68,23 +76,27 @@ export class AudioPlayerService {
       artist: tourTitle,
       album: tourTitle, // Store tour name in album field for display
       artwork: poi.image_url || undefined,
-      duration: poi.total_duration || undefined,
-    }
+      // Store tour ID and location data in custom metadata fields
+      tourId: tourId,
+      viewingHint: poi.viewing_hint || undefined,
+      latitude: poi.latitude || undefined,
+      longitude: poi.longitude || undefined,
+    } as ExtendedTrack
   }
 
   /**
-   * Load and play a tour from a specific POI
+   * Load a tour from a specific POI (starts paused at 0:00 or saved position)
    */
   static async playTour(tourId: string, tourTitle: string, pois: POI[], startPoiId?: string) {
     try {
       await setupTrackPlayer()
 
       // Generate signed URLs for all POIs in parallel
-      const trackPromises = pois.map((poi) => this.poiToTrack(poi, tourTitle))
+      const trackPromises = pois.map((poi) => this.poiToTrack(poi, tourId, tourTitle))
       const tracksWithNulls = await Promise.all(trackPromises)
 
       // Filter out POIs without audio
-      const tracks = tracksWithNulls.filter((track): track is Track => track !== null)
+      const tracks = tracksWithNulls.filter((track): track is ExtendedTrack => track !== null)
 
       if (tracks.length === 0) {
         throw new Error("No audio tracks available for this tour")
@@ -103,7 +115,7 @@ export class AudioPlayerService {
         await TrackPlayer.skip(startIndex)
       }
 
-      // Restore playback position if exists
+      // Restore playback position if exists (but don't auto-play - user must press play)
       const progressStore = useUserProgressStore.getState()
       const tourProgress = progressStore.getTourProgress(tourId)
       const startPoi = pois[startIndex]
@@ -111,11 +123,14 @@ export class AudioPlayerService {
 
       if (lastPosition && lastPosition > 0) {
         await TrackPlayer.seekTo(lastPosition)
+      } else {
+        // Ensure we're at the start if no saved position
+        await TrackPlayer.seekTo(0)
       }
 
-      await TrackPlayer.play()
+      // Don't auto-play - user must press play button to start
     } catch (error) {
-      console.error("Failed to play tour:", error)
+      console.error("Failed to load tour:", error)
       throw error
     }
   }
@@ -238,7 +253,9 @@ export class AudioPlayerService {
       }
 
       const currentPoiId = String(activeTrack.id)
-      const currentTourId = String(activeTrack.artist) // tourId is stored in artist field
+      // Get tour ID from track metadata (stored in custom tourId field)
+      const currentTourId =
+        (activeTrack as Track & { tourId?: string }).tourId || String(activeTrack.artist)
       const poiKey = `${currentTourId}:${currentPoiId}`
       const lastSaved = this.lastSavedPositions.get(poiKey) ?? 0
 
@@ -266,13 +283,6 @@ export class AudioPlayerService {
   static setupEventListeners() {
     TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, (event) => {
       this.handleProgressUpdate(event)
-    })
-
-    TrackPlayer.addEventListener(Event.PlaybackQueueEnded, async (event) => {
-      const { settings } = useUserProgressStore.getState()
-      if (settings.autoAdvanceToNext && event.position > 0) {
-        this.skipToNext()
-      }
     })
   }
 }
