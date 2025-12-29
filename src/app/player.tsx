@@ -58,7 +58,8 @@ export default function PlayerScreen() {
 
   // Check if we should show location hint (paused at 0:00 with location info)
   const isAtStart = position === 0 && !isPlaying
-  const hasLocationInfo = activeTrack?.latitude != null || activeTrack?.viewingHint != null
+  const hasLocationInfo =
+    activeTrack?.latitude && activeTrack?.longitude && activeTrack?.viewingHint != null
   const showLocationHint = isAtStart && hasLocationInfo
 
   // Extract colors from the artwork for dynamic background
