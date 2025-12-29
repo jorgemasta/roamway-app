@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useEffect } from "react"
 import {
   View,
   Pressable,
@@ -11,12 +11,14 @@ import {
 import { LinearGradient } from "expo-linear-gradient"
 import { AppleMaps, GoogleMaps } from "expo-maps"
 import { RotateCcw, RotateCw, Navigation } from "lucide-react-native"
-import TrackPlayer, {
-  useProgress,
-  useActiveTrack,
-  usePlaybackState,
-  State,
-} from "react-native-track-player"
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  interpolate,
+  Extrapolation,
+} from "react-native-reanimated"
+import TrackPlayer, { useProgress, useActiveTrack } from "react-native-track-player"
 
 import { AutoImage } from "@/components/AutoImage"
 import { PlayPauseButton } from "@/components/PlayPauseButton"
@@ -42,12 +44,6 @@ export default function PlayerScreen() {
   // Use TrackPlayer hooks for playback state (best practice per docs)
   const activeTrack = useActiveTrack() as ExtendedTrack | null
   const { position, duration } = useProgress()
-  const playbackState = usePlaybackState()
-  const state =
-    typeof playbackState === "object" && playbackState !== null && "state" in playbackState
-      ? playbackState.state
-      : playbackState
-  const isPlaying = state === State.Playing
 
   const durationSec = duration
 
@@ -56,11 +52,38 @@ export default function PlayerScreen() {
   const tourTitle = activeTrack?.album || "" // Using album field for tour name
   const poiImageUrl = activeTrack?.artwork as string | undefined
 
-  // Check if we should show location hint (paused at 0:00 with location info)
-  const isAtStart = position === 0 && !isPlaying
+  // Check if we should show location hint (between 0 and 0.2 seconds with location info)
   const hasLocationInfo =
     activeTrack?.latitude && activeTrack?.longitude && activeTrack?.viewingHint != null
-  const showLocationHint = isAtStart && hasLocationInfo
+  const showLocationHint = position >= 0 && position <= 1 && hasLocationInfo
+
+  // Smooth transition animation following Emil Kowalski patterns
+  const transitionProgress = useSharedValue(showLocationHint ? 1 : 0)
+
+  useEffect(() => {
+    transitionProgress.value = withTiming(showLocationHint ? 1 : 0, {
+      duration: 400,
+    })
+  }, [showLocationHint, transitionProgress])
+
+  // Animated styles for cross-fade transition
+  const hintAnimatedStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(transitionProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP)
+    const scale = interpolate(transitionProgress.value, [0, 1], [0.95, 1], Extrapolation.CLAMP)
+    return {
+      opacity,
+      transform: [{ scale }],
+    }
+  })
+
+  const imageAnimatedStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(transitionProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP)
+    const scale = interpolate(transitionProgress.value, [0, 1], [1, 0.95], Extrapolation.CLAMP)
+    return {
+      opacity,
+      transform: [{ scale }],
+    }
+  })
 
   // Extract colors from the artwork for dynamic background
   const imageColors = useImageColors(poiImageUrl)
@@ -139,10 +162,17 @@ export default function PlayerScreen() {
       },
       title: activeTrack.title || "Location",
       text: "📍",
-      backgroundColor: colors.primary,
+      backgroundColor: colors.transparent,
       textColor: colors.palette.neutral100,
     }
-  }, [hasCoordinates, latitude, longitude, activeTrack, colors.primary, colors.palette.neutral100])
+  }, [
+    hasCoordinates,
+    latitude,
+    longitude,
+    activeTrack,
+    colors.transparent,
+    colors.palette.neutral100,
+  ])
 
   const googleMarker = useMemo(() => {
     if (!hasCoordinates || !latitude || !longitude || !activeTrack) return null
@@ -203,10 +233,14 @@ export default function PlayerScreen() {
           <View style={$dragHandle} />
         </View>
 
-        {/* POI Image/Artwork or Location Hint */}
+        {/* POI Image/Artwork or Location Hint with smooth cross-fade transition */}
         <View style={themed($imageContainer)}>
-          {showLocationHint ? (
-            <View style={themed($locationHintContainer)}>
+          {/* Location Hint - Animated */}
+          {hasLocationInfo && (
+            <Animated.View
+              style={[themed($locationHintContainer), themed($overlay), hintAnimatedStyle]}
+              pointerEvents={showLocationHint ? "auto" : "none"}
+            >
               {/* Map Section */}
               {hasCoordinates && (
                 <>
@@ -288,17 +322,32 @@ export default function PlayerScreen() {
                   <Text text={activeTrack.viewingHint ?? ""} size="sm" style={themed($hintText)} />
                 </View>
               )}
-            </View>
-          ) : poiImageUrl ? (
-            <View style={$imageWrapper}>
-              <AutoImage source={{ uri: poiImageUrl }} style={themed($image)} resizeMode="cover" />
-              {/* Subtle shadow under the image */}
-              <View style={$imageShadow} />
-            </View>
+            </Animated.View>
+          )}
+
+          {/* POI Image - Animated */}
+          {poiImageUrl ? (
+            <Animated.View
+              style={[themed($overlay), $overlayImage, imageAnimatedStyle]}
+              pointerEvents={showLocationHint ? "none" : "auto"}
+            >
+              <View style={$imageWrapper}>
+                <AutoImage
+                  source={{ uri: poiImageUrl }}
+                  style={themed($image)}
+                  resizeMode="cover"
+                />
+                {/* Subtle shadow under the image */}
+                <View style={themed($imageShadow)} />
+              </View>
+            </Animated.View>
           ) : (
-            <View style={themed($imagePlaceholder)}>
+            <Animated.View
+              style={[themed($imagePlaceholder), themed($overlay), imageAnimatedStyle]}
+              pointerEvents={showLocationHint ? "none" : "auto"}
+            >
               <Text text={poiTitle.charAt(0)} size="xxl" weight="bold" style={$placeholderText} />
-            </View>
+            </Animated.View>
           )}
         </View>
       </View>
@@ -374,16 +423,32 @@ const $dragHandle: ViewStyle = {
 
 const $imageContainer: ThemedStyle<ViewStyle> = (theme) => ({
   flex: 1,
-  paddingHorizontal: theme.spacing.md,
+  // paddingHorizontal: theme.spacing.md,
   marginTop: theme.spacing.xxl,
   marginBottom: theme.spacing.lg,
   width: "100%",
+  position: "relative",
 })
 
-const $imageWrapper: ViewStyle = {
-  width: "100%",
-  position: "relative",
+const $overlay: ThemedStyle<ViewStyle> = (theme) => ({
+  position: "absolute",
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  paddingHorizontal: theme.spacing.md,
+})
+
+const $overlayImage: ViewStyle = {
   alignItems: "center",
+  justifyContent: "center",
+}
+
+const $imageWrapper: ViewStyle = {
+  // width: "100%",
+  alignItems: "center",
+  justifyContent: "center",
+  position: "relative",
 }
 
 const $image: ThemedStyle<ImageStyle> = () => ({
@@ -394,19 +459,19 @@ const $image: ThemedStyle<ImageStyle> = () => ({
   borderRadius: 12,
 })
 
-const $imageShadow: ViewStyle = {
+const $imageShadow: ThemedStyle<ViewStyle> = () => ({
   position: "absolute",
   bottom: -20,
-  left: "10%",
-  right: "10%",
+  left: "5%",
+  right: "5%",
   height: 40,
   backgroundColor: "rgba(0,0,0,0.4)",
   borderRadius: 20,
   transform: [{ scaleY: 0.3 }],
   zIndex: -1,
-}
+})
 
-const $imagePlaceholder: ThemedStyle<ViewStyle> = (_theme) => ({
+const $imagePlaceholder: ThemedStyle<ViewStyle> = () => ({
   width: "100%",
   maxWidth: 300,
   aspectRatio: 1,
