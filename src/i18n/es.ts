@@ -132,6 +132,7 @@ const es: Translations = {
     continueToNext: "Continuar a la siguiente parada",
     coordinatesDisclaimer: "Las coordenadas son aproximadas y pueden variar ligeramente",
     getDirections: "Cómo llegar",
+    whenReadyPressPlay: "Cuando estés listo, pulsa play",
   },
 }
 

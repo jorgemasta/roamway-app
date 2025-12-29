@@ -131,6 +131,7 @@ const fr: Translations = {
     continueToNext: "Continuer vers le prochain arrêt",
     coordinatesDisclaimer: "Les coordonnées sont approximatives et peuvent varier légèrement",
     getDirections: "Itinéraire",
+    whenReadyPressPlay: "Quand vous êtes prêt, appuyez sur play",
   },
 }
 

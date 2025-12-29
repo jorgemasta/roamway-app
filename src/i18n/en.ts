@@ -128,6 +128,7 @@ const en = {
     continueToNext: "Continue to next stop",
     coordinatesDisclaimer: "Coordinates are approximate and may vary slightly",
     getDirections: "Directions",
+    whenReadyPressPlay: "When ready, press play",
   },
 }
 

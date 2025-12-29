@@ -133,6 +133,7 @@ const de: Translations = {
     continueToNext: "Weiter zum nächsten Stopp",
     coordinatesDisclaimer: "Koordinaten sind ungefähr und können leicht variieren",
     getDirections: "Route",
+    whenReadyPressPlay: "Wenn Sie bereit sind, drücken Sie play",
   },
 }
 

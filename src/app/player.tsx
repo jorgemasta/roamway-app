@@ -320,6 +320,11 @@ export default function PlayerScreen() {
                     />
                   </View>
                   <Text text={activeTrack.viewingHint ?? ""} size="sm" style={themed($hintText)} />
+                  <Text
+                    tx="viewingHintSheet:whenReadyPressPlay"
+                    size="xs"
+                    style={themed($readyText)}
+                  />
                 </View>
               )}
             </Animated.View>
@@ -641,4 +646,10 @@ const $hintLabel: ThemedStyle<TextStyle> = (theme) => ({
 const $hintText: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.text,
   lineHeight: 22,
+})
+
+const $readyText: ThemedStyle<TextStyle> = (theme) => ({
+  color: theme.colors.textDim,
+  marginTop: 8,
+  opacity: 0.7,
 })

@@ -132,6 +132,7 @@ const it: Translations = {
     continueToNext: "Continua verso la prossima tappa",
     coordinatesDisclaimer: "Le coordinate sono approssimative e possono variare leggermente",
     getDirections: "Indicazioni",
+    whenReadyPressPlay: "Quando sei pronto, premi play",
   },
 }
 
