@@ -10,7 +10,7 @@ import {
 } from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
 import { AppleMaps, GoogleMaps } from "expo-maps"
-import { RotateCcw, RotateCw, Eye, Navigation } from "lucide-react-native"
+import { RotateCcw, RotateCw, Navigation } from "lucide-react-native"
 import TrackPlayer, {
   useProgress,
   useActiveTrack,
@@ -372,8 +372,7 @@ const $dragHandle: ViewStyle = {
 }
 
 const $imageContainer: ThemedStyle<ViewStyle> = (theme) => ({
-  alignItems: "center",
-  justifyContent: "center",
+  flex: 1,
   paddingHorizontal: theme.spacing.md,
   marginTop: theme.spacing.xxl,
   marginBottom: theme.spacing.lg,
@@ -383,6 +382,7 @@ const $imageContainer: ThemedStyle<ViewStyle> = (theme) => ({
 const $imageWrapper: ViewStyle = {
   width: "100%",
   position: "relative",
+  alignItems: "center",
 }
 
 const $image: ThemedStyle<ImageStyle> = () => ({
@@ -495,10 +495,12 @@ const $iconContainer: ViewStyle = {
 
 // Location Hint Styles
 const $locationHintContainer: ThemedStyle<ViewStyle> = () => ({
+  flex: 1,
   width: "100%",
 })
 
 const $mapCard: ThemedStyle<ViewStyle> = (theme) => ({
+  flex: 1,
   borderStartEndRadius: 12,
   borderStartStartRadius: 12,
   overflow: "hidden",
@@ -508,10 +510,9 @@ const $mapCard: ThemedStyle<ViewStyle> = (theme) => ({
 })
 
 const $mapContainer: ThemedStyle<ViewStyle> = (theme) => ({
+  flex: 1,
   width: "100%",
-  height: 220,
   backgroundColor: theme.colors.palette.neutral200,
-  position: "relative",
 })
 
 const $map: ViewStyle = {
